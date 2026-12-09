@@ -1,0 +1,12 @@
+waaree {'version_id': 'a38e8d41-2906-4939-a274-fe47dc4e63d9', 'pdf': 'data/storage/raw/U29299MH1990PLC059468.pdf', 'seconds': 130, 'chunks': 0, 'priority_chunks': 0, 'chunk_tokens': 0, 'priority_tokens': 0, 'result_keys': ['company_id', 'company_name', 'error', 'review_queue_url', 'stages', 'time_taken_seconds', 'version_id']}
+[32m[INFO] 2026-12-01 21:29:57,828 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-12-01 21:29:58,018 [RapidOCR] download_file.py:60: File exists and is valid: C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_det_small.onnx[0m
+[32m[INFO] 2026-12-01 21:29:58,019 [RapidOCR] main.py:63: Using C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_det_small.onnx[0m
+[32m[INFO] 2026-12-01 21:29:59,495 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-12-01 21:29:59,502 [RapidOCR] download_file.py:60: File exists and is valid: C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\rapidocr\models\ch_ppocr_mobile_v2.0_cls_mobile.onnx[0m
+[32m[INFO] 2026-12-01 21:29:59,502 [RapidOCR] main.py:63: Using C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\rapidocr\models\ch_ppocr_mobile_v2.0_cls_mobile.onnx[0m
+[32m[INFO] 2026-12-01 21:29:59,847 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-12-01 21:30:00,014 [RapidOCR] download_file.py:60: File exists and is valid: C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_rec_small.onnx[0m
+[32m[INFO] 2026-12-01 21:30:00,014 [RapidOCR] main.py:63: Using C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_rec_small.onnx[0m
+premier {'version_id': '44770957-7ae2-4773-aa08-69ee889f04d7', 'pdf': 'data/storage/raw/U40106TG1995PLC019749.pdf', 'seconds': 137, 'chunks': 0, 'priority_chunks': 0, 'chunk_tokens': 0, 'priority_tokens': 0, 'result_keys': ['company_id', 'company_name', 'error', 'review_queue_url', 'stages', 'time_taken_seconds', 'version_id']}
+vikram {'version_id': '9be8709e-d543-4009-9d3e-ecc48b9251f9', 'pdf': 'data/storage/raw/U18100WB2005PLC106557.pdf', 'seconds': 133, 'chunks': 0, 'priority_chunks': 0, 'chunk_tokens': 0, 'priority_tokens': 0, 'result_keys': ['company_id', 'company_name', 'error', 'review_queue_url', 'stages', 'time_taken_seconds', 'version_id']}

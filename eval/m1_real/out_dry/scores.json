@@ -1,0 +1,225 @@
+{
+ "counts": {
+  "L0": 5,
+  "L1": 5,
+  "L2": 0
+ },
+ "scores": {
+  "L0": {
+   "overall": {
+    "tp": 0,
+    "fp": 5,
+    "dup": 0,
+    "gold": 48,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "false_accept_rate": 1.0,
+    "precision_ci": [
+     -0.0,
+     0.434
+    ],
+    "recall_ci": [
+     0.0,
+     0.074
+    ]
+   },
+   "per_company": {
+    "Waaree Energies Limited": {
+     "tp": 0,
+     "fp": 2,
+     "dup": 0,
+     "gold": 21,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "false_accept_rate": 1.0,
+     "precision_ci": [
+      0.0,
+      0.658
+     ],
+     "recall_ci": [
+      0.0,
+      0.155
+     ]
+    },
+    "Premier Energies Limited": {
+     "tp": 0,
+     "fp": 1,
+     "dup": 0,
+     "gold": 12,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "false_accept_rate": 1.0,
+     "precision_ci": [
+      0.0,
+      0.793
+     ],
+     "recall_ci": [
+      0.0,
+      0.243
+     ]
+    },
+    "Vikram Solar Limited": {
+     "tp": 0,
+     "fp": 2,
+     "dup": 0,
+     "gold": 15,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "false_accept_rate": 1.0,
+     "precision_ci": [
+      0.0,
+      0.658
+     ],
+     "recall_ci": [
+      -0.0,
+      0.204
+     ]
+    }
+   }
+  },
+  "L1": {
+   "overall": {
+    "tp": 0,
+    "fp": 5,
+    "dup": 0,
+    "gold": 48,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "false_accept_rate": 1.0,
+    "precision_ci": [
+     -0.0,
+     0.434
+    ],
+    "recall_ci": [
+     0.0,
+     0.074
+    ]
+   },
+   "per_company": {
+    "Waaree Energies Limited": {
+     "tp": 0,
+     "fp": 2,
+     "dup": 0,
+     "gold": 21,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "false_accept_rate": 1.0,
+     "precision_ci": [
+      0.0,
+      0.658
+     ],
+     "recall_ci": [
+      0.0,
+      0.155
+     ]
+    },
+    "Premier Energies Limited": {
+     "tp": 0,
+     "fp": 1,
+     "dup": 0,
+     "gold": 12,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "false_accept_rate": 1.0,
+     "precision_ci": [
+      0.0,
+      0.793
+     ],
+     "recall_ci": [
+      0.0,
+      0.243
+     ]
+    },
+    "Vikram Solar Limited": {
+     "tp": 0,
+     "fp": 2,
+     "dup": 0,
+     "gold": 15,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "false_accept_rate": 1.0,
+     "precision_ci": [
+      0.0,
+      0.658
+     ],
+     "recall_ci": [
+      -0.0,
+      0.204
+     ]
+    }
+   }
+  },
+  "L2": {
+   "overall": {
+    "tp": 0,
+    "fp": 0,
+    "dup": 0,
+    "gold": 48,
+    "precision": null,
+    "recall": 0.0,
+    "f1": null,
+    "false_accept_rate": null,
+    "precision_ci": null,
+    "recall_ci": [
+     0.0,
+     0.074
+    ]
+   },
+   "per_company": {
+    "Waaree Energies Limited": {
+     "tp": 0,
+     "fp": 0,
+     "dup": 0,
+     "gold": 21,
+     "precision": null,
+     "recall": 0.0,
+     "f1": null,
+     "false_accept_rate": null,
+     "precision_ci": null,
+     "recall_ci": [
+      0.0,
+      0.155
+     ]
+    },
+    "Premier Energies Limited": {
+     "tp": 0,
+     "fp": 0,
+     "dup": 0,
+     "gold": 12,
+     "precision": null,
+     "recall": 0.0,
+     "f1": null,
+     "false_accept_rate": null,
+     "precision_ci": null,
+     "recall_ci": [
+      0.0,
+      0.243
+     ]
+    },
+    "Vikram Solar Limited": {
+     "tp": 0,
+     "fp": 0,
+     "dup": 0,
+     "gold": 15,
+     "precision": null,
+     "recall": 0.0,
+     "f1": null,
+     "false_accept_rate": null,
+     "precision_ci": null,
+     "recall_ci": [
+      -0.0,
+      0.204
+     ]
+    }
+   }
+  }
+ }
+}

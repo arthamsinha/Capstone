@@ -1,0 +1,3088 @@
+[
+ {
+  "id": "Q1",
+  "date": "2026-12-02",
+  "title": "What are the three Data Feeds chips on Market Overview?",
+  "query": "Explain SEBI filing, Angel One (Direct) and Yahoo Finance (unofficial); show the frontend code for the Market Overview dashboard; point to where its backend is.",
+  "blocks": [
+   [
+    "h",
+    "1. The status bar and the three chips"
+   ],
+   [
+    "p",
+    "The strip under the page title is the FreshnessBar component. It reads one endpoint, GET /v1/market/status, and shows: market open or closed (NSE calendar, India time), 'Prices as of' (the latest real end-of-day bar), and the Data Feeds chips. It is on this page so a learner can see how fresh and how trustworthy the numbers are."
+   ],
+   [
+    "h",
+    "2. SEBI Filings (Audited)"
+   ],
+   [
+    "p",
+    "SEBI is the Securities and Exchange Board of India, the market regulator. Listed companies must file documents (annual reports, DRHP/RHP offer documents, prospectuses). This chip stands for Module 1: facts extracted from those filings, each tied to a page and quote and checked by six rules. It is a fixed chip in the frontend (FreshnessBar.tsx, with a shield icon), not a live feed. It does not supply prices. It means company facts such as revenue or shareholding come from audited regulatory documents."
+   ],
+   [
+    "h",
+    "3. Angel One (Direct)"
+   ],
+   [
+    "p",
+    "Angel One is an Indian stockbroker that offers a public SmartAPI. It is the PRIMARY source of daily price bars (open, high, low, close, volume). 'Direct' means prices come from the broker's own API, not a scraped website. Implementation: backend/app/services/market/providers/angel.py. It logs in once per India day, keeps the token only in memory, paces calls at one per second, and returns unadjusted prices. It needs credentials (ANGEL_CLIENT_CODE, ANGEL_PIN, ANGEL_TOTP_SECRET) in the environment."
+   ],
+   [
+    "h",
+    "4. Yahoo Finance (unofficial)"
+   ],
+   [
+    "p",
+    "Yahoo Finance is a public finance site. It is reached through the community package yfinance, which is not an official Yahoo API, hence 'unofficial'. It is the FALLBACK: used only when Angel One is not configured or fails, or to fill gaps. Implementation: providers/yahoo.py (enabled by MARKET_DATA_FALLBACK=yfinance). Prices are split and dividend adjusted. It is labelled unofficial so users know it can break or change without notice."
+   ],
+   [
+    "h",
+    "5. What the chip dot colours mean"
+   ],
+   [
+    "t",
+    [
+     [
+      "Dot",
+      "Meaning (from market_status.provider_chip)"
+     ],
+     [
+      "Green",
+      "Last successful refresh is after the last trading day closed: up to date"
+     ],
+     [
+      "Amber",
+      "Configured, but the last run failed, never ran, or no success since the last close"
+     ],
+     [
+      "Grey",
+      "Provider not configured (for example no Angel One login details)"
+     ]
+    ]
+   ],
+   [
+    "p",
+    "Hover over a chip in the app to see its reason, last success time and rows added. The amber banner above the bar appears when stored prices are older than the last completed trading day and all providers are down. In your screenshot, prices are from 1 Dec 2026 while 2 Dec is the latest completed day, so the banner shows."
+   ],
+   [
+    "h",
+    "6. Frontend code for the Market Overview page"
+   ],
+   [
+    "t",
+    [
+     [
+      "Piece",
+      "File and what it does"
+     ],
+     [
+      "Route",
+      "frontend/src/App.tsx line 164 renders <MarketsPage />"
+     ],
+     [
+      "Page",
+      "frontend/src/pages/MarketsPage.tsx (861 lines): everything on the dashboard"
+     ],
+     [
+      "Status bar",
+      "frontend/src/components/domain/FreshnessBar.tsx (126 lines): chips and amber banner"
+     ],
+     [
+      "Footer",
+      "frontend/src/components/domain/MarketFooter.tsx"
+     ],
+     [
+      "API calls",
+      "frontend/src/api/client.ts: getMarketOverview (485), getMarketSectors (519), getMarketMovers (530)"
+     ],
+     [
+      "Sector groups",
+      "frontend/src/config/sectorGroups.ts"
+     ],
+     [
+      "Theme",
+      "frontend/src/design/theme and tokens"
+     ]
+    ]
+   ],
+   [
+    "p",
+    "Inside MarketsPage.tsx: state for universe (Nifty 500, Midcap 150, Smallcap 250, Microcap 250) and window (1D, 1W, 1M, 1Y) at lines 41-50; fetchData (about line 75) calls the four APIs in parallel with Promise.all; a useEffect re-fetches when universe or window changes; the sector bar chart is drawn with ECharts (about line 108 onward); Top Gainers and Top Decliners tables are at lines 585-735; Browse by Sector and Size starts at line 734."
+   ],
+   [
+    "c",
+    "// MarketsPage.tsx - core data load\nconst [overviewRes, sectorsRes, moversRes, instRes] = await Promise.all([\n  apiClient.getMarketOverview(),\n  apiClient.getMarketSectors(universe, windowPeriod),\n  apiClient.getMarketMovers(universe, windowPeriod),\n  apiClient.searchInstruments({ limit: 200 }),\n]);\n\nuseEffect(() => { fetchData(); }, [universe, windowPeriod]);\n\n// FreshnessBar.tsx - the chips\n<span>SEBI Filings (Audited)</span>            // fixed chip\n{(status?.providers ?? []).map((chip) => (       // Angel One, Yahoo from the API\n  <span data-state={chip.state} title={chipTitle(chip)}>{chip.label}</span>\n))}"
+   ],
+   [
+    "h",
+    "7. Backend for this dashboard"
+   ],
+   [
+    "t",
+    [
+     [
+      "Piece",
+      "File and what it does"
+     ],
+     [
+      "Router",
+      "backend/app/api/v1/market.py (75 lines), prefix /v1/market, public (no login)"
+     ],
+     [
+      "GET /status",
+      "market_status.build_market_status: open/closed, prices-as-of, provider chips"
+     ],
+     [
+      "GET /overview",
+      "dashboard_service.get_market_overview (line 80): index levels and 1D/1W/1M/1Y for NIFTY 50, Nifty Smallcap 250, SENSEX"
+     ],
+     [
+      "GET /sectors",
+      "get_sectors (line 166): median return per sector for a universe and window"
+     ],
+     [
+      "GET /movers",
+      "get_movers (line 210): top gainers and decliners; bottom 20% by liquidity excluded"
+     ],
+     [
+      "Service",
+      "backend/app/services/market/dashboard_service.py (273 lines), class MarketDashboardService"
+     ],
+     [
+      "Status logic",
+      "backend/app/services/market/market_status.py (126 lines)"
+     ],
+     [
+      "Calendar",
+      "services/market/calendar.py: NSE trading days in IST"
+     ],
+     [
+      "Price series",
+      "services/market/real_prices.py: uses only real end-of-day bars, never demo-seed"
+     ],
+     [
+      "Price refresh",
+      "price_refresh.py (fetch from Angel One, fall back to Yahoo, store bars) and refresh_scheduler.py (off unless PRICE_REFRESH_ENABLED)"
+     ],
+     [
+      "Providers",
+      "services/market/providers/: base.py, angel.py, yahoo.py, totp.py"
+     ],
+     [
+      "Schemas",
+      "backend/app/schemas/market_dashboard.py"
+     ],
+     [
+      "Tables",
+      "daily price bars in the market model; provider_run records every refresh"
+     ]
+    ]
+   ],
+   [
+    "h",
+    "8. How data flows"
+   ],
+   [
+    "c",
+    "Angel One (primary) --+                          +--> GET /v1/market/overview\n                           +--> price_refresh --> DB bars --> GET /v1/market/sectors --> MarketsPage.tsx\nYahoo (fallback) ----------+   (provider_run log)      +--> GET /v1/market/movers\n                                                          +--> GET /v1/market/status --> FreshnessBar.tsx"
+   ],
+   [
+    "h",
+    "9. Notes worth knowing"
+   ],
+   [
+    "b",
+    "No LLM is used on this page; everything is computed from stored end-of-day prices, so your no-LLM-calls rule is not affected."
+   ],
+   [
+    "b",
+    "Index values come from stored history, so after hours they show the last close ('End-of-day close, 2026-12-01'), not live quotes."
+   ],
+   [
+    "b",
+    "backend/app/core/config.py line 113 has a default ANGEL_API_KEY value in source. SmartAPI app keys are less sensitive than login details, but it is better to move it to .env and out of git."
+   ],
+   [
+    "b",
+    "To see the chip logic quickly: open http://localhost:8000/docs and run GET /v1/market/status."
+   ]
+  ]
+ },
+ {
+  "id": "Q2",
+  "date": "2026-12-02",
+  "title": "Company Intelligence: graph, Standard vs Expert, evidence, ingestion, CIN and ISIN",
+  "query": "Overview of the Company Intelligence code; how Standard and Expert views differ; how documents are ingested and the pipeline; how evidence is shown; how the graph is formed and the code behind it; sources; explain like I am five, then a brief summary, then depth; and what the CIN and ISIN numbers mean and why they are always shown.",
+  "blocks": [
+   [
+    "h",
+    "A. Explain like I am five"
+   ],
+   [
+    "p",
+    "Imagine a big pile of company homework papers. A helper reads them and writes small sticky notes: 'This person is the boss of this company.' Every note must show the exact sentence and the page it came from. A checker throws away notes that do not match the paper. The good notes are pinned on a wall and joined with strings, so you can see who is connected to whom. That wall is the Knowledge Graph. Click a note to see the original page. CIN and ISIN are like the company's ID-card numbers: no two companies share one, so we never mix them up."
+   ],
+   [
+    "h",
+    "B. Brief summary"
+   ],
+   [
+    "b",
+    "Page: frontend/src/pages/Company.tsx. It picks a sector and company, then loads two things: facts (GET /v1/companies/{id}/facts) and the graph (GET /v1/companies/{id}/graph)."
+   ],
+   [
+    "b",
+    "Left: a Cytoscape.js graph. Standard view shows ownership and key people; Expert view shows everything. Right: the Accepted Regulatory Facts list, each with evidence."
+   ],
+   [
+    "b",
+    "Inspect Evidence opens the exact page, verbatim quote and PDF link for that fact."
+   ],
+   [
+    "b",
+    "Behind it: filings are parsed, a model proposes relations, six checks accept or reject, accepted facts flow through an outbox into a graph store, and the API reads the graph back."
+   ],
+   [
+    "b",
+    "CIN and ISIN are legal identity numbers, not performance numbers. They tell you which company it is, not how it is doing."
+   ],
+   [
+    "h",
+    "C. Standard view vs Expert view"
+   ],
+   [
+    "p",
+    "Both views use the same data from the same API call. The switch is only a filter in the frontend (Company.tsx, visibleGraph at about line 354, filter at about line 392). Switching also clears the explore path (handleSelectGraphMode)."
+   ],
+   [
+    "t",
+    [
+     [
+      "View",
+      "What it shows"
+     ],
+     [
+      "Standard",
+      "Only five relation types: PROMOTER_OF, SUBSIDIARY_OF, CEO_OF, CFO_OF, COMPANY_SECRETARY_OF. These are ownership, subsidiaries and key management. Your HDFC screenshot is this view: the company, three key people and a promoter link (5 nodes, 4 edges)."
+     ],
+     [
+      "Expert",
+      "All relations the graph holds, adding OWNS, SUPPLIES_TO, AUDITS and LENDS_TO, so auditors (for example B S R & Co. LLP) and lenders also appear."
+     ]
+    ]
+   ],
+   [
+    "p",
+    "In both views: parallel edges between the same two nodes are merged into one edge with a combined label (mergeParallelEdges), and any group of more than 8 neighbours collapses into a '+N more' node that expands on click (clusterLargeNeighborSets). The node and edge counter in the card title reads from the same filtered list, so it always matches what is drawn."
+   ],
+   [
+    "h",
+    "D. How documents are ingested: the pipeline"
+   ],
+   [
+    "c",
+    "PDF upload -> Registry (SHA-256, versions) -> Parse (pdfplumber, OCR fallback)\n  -> Chunk (400/600/50 tokens; tables <= 25 rows) -> Index (bge-small 384-d + keyword)\n  -> LLM candidates (Gemini, 6 closed relations, JSON schema) -> Quote guard (verbatim)\n  -> Entity resolution (CIN/ISIN, alias, fuzzy suggestion) -> Six checks C1-C6\n  -> Review queue (human) -> ACCEPTED fact + outbox_event -> Graph store -> API -> UI"
+   ],
+   [
+    "t",
+    [
+     [
+      "Stage",
+      "Code"
+     ],
+     [
+      "Registry, storage",
+      "backend/app/services/m1_ingestion/registry_service.py, storage.py"
+     ],
+     [
+      "Parse, chunk, index",
+      "m1_ingestion/parsing_service.py, chunking_service.py, embedding_service.py"
+     ],
+     [
+      "Candidates and quote guard",
+      "m1_extraction/gemini_service.py, guard_service.py, prompt prompts/extract_v1.md"
+     ],
+     [
+      "Entity resolution",
+      "m1_extraction/entity_resolver.py, normalizer.py, type_guard.py"
+     ],
+     [
+      "Six checks",
+      "m1_validation/checks.py, validation_service.py"
+     ],
+     [
+      "Review",
+      "m1_review/review_service.py (optimistic locking)"
+     ],
+     [
+      "Outbox to graph",
+      "m1_graph/outbox_worker.py (handles fact accepted, revoked, entity merged, alias changed)"
+     ],
+     [
+      "Figures (not LLM)",
+      "backend/app/scripts/import_annual_report_figures.py (page-verified, 379 facts)"
+     ],
+     [
+      "Seeding scripts",
+      "scripts/seed_all_20_companies.py, batch_ingest.py, ingest_real_downloaded_pdf.py"
+     ]
+    ]
+   ],
+   [
+    "p",
+    "Honest limits: the one-call pipeline_service.py is not wired end to end (stages run individually), and LLM extraction accuracy is still pending evaluation. Key-management edges (CEO, CFO, company secretary) are in the closed relation list with the note that they come from the signature block of the audited financial statements (m1_graph/constants.py)."
+   ],
+   [
+    "h",
+    "E. How evidence is shown on the dashboard"
+   ],
+   [
+    "t",
+    [
+     [
+      "Step",
+      "What happens and where"
+     ],
+     [
+      "1. Facts list",
+      "Company.tsx line 204 calls apiClient.getCompanyFacts. Backend: api/v1/companies.py get_company_facts, repository public_facts_repository.py. Only ACCEPTED facts are returned ('Accepted facts only')."
+     ],
+     [
+      "2. Fact card",
+      "Shows subject, relation, object, status ACCEPTED, 'Evidence mentions' (the quoted phrases), fiscal period chip (FY2026), Explain in Chat, Inspect Evidence."
+     ],
+     [
+      "3. Click Inspect Evidence",
+      "Company.tsx line 319 calls apiClient.getEvidence(id), backend GET /v1/evidence/{id} (api/v1/evidence.py): document version, page, bbox, verbatim quote."
+     ],
+     [
+      "4. Page picture",
+      "GET /v1/evidence/{id}/page-image renders that PDF page to a PNG with pypdfium2 at 2x scale."
+     ],
+     [
+      "5. Open the PDF",
+      "Link to /v1/filings/{version}/pdf#page=N (Company.tsx about line 1234; EvidenceModal.tsx for the Compare page)."
+     ]
+    ]
+   ],
+   [
+    "p",
+    "The AUTO EXTRACTED badge beside the company name is the coverage state, computed in public_facts_repository.py (around line 120): INGESTING if a job is running; NOT_INGESTED if zero accepted facts; VERIFIED if the number of human-reviewed accepted facts is at least the number of accepted facts; otherwise AUTO_EXTRACTED. So AUTO EXTRACTED means accepted facts exist but not every one has been human reviewed yet. It is a warning, not an error."
+   ],
+   [
+    "h",
+    "F. How the graph is formed, with code"
+   ],
+   [
+    "p",
+    "Backend (building and serving):"
+   ],
+   [
+    "b",
+    "When a fact becomes ACCEPTED, an outbox_event row is written in the same database transaction. OutboxWorker._handle_fact_accepted (outbox_worker.py line 106) then upserts the two nodes and the relationship into the graph store."
+   ],
+   [
+    "b",
+    "Graph store: backend/app/services/m1_graph/graph_store.py. InMemoryGraphStore is the default; Neo4jGraphStore is written but not exercised locally. Both follow GraphStoreProtocol."
+   ],
+   [
+    "b",
+    "The graph is a projection and can always be rebuilt from SQL: GraphService.rebuild_from_sql (graph_service.py line 238), run on server start (main.py line 54) and by scripts/rebuild_graph.py."
+   ],
+   [
+    "b",
+    "Closed relation list: m1_graph/constants.py (nine relations). Defaults: 1 hop, up to 100 nodes, maximum 2 hops and 150."
+   ],
+   [
+    "b",
+    "Serving: GET /v1/companies/{id}/graph (companies.py line 108) calls GraphService.get_subgraph (graph_service.py line 151), which returns Cytoscape-style nodes (id, label, entity_type, cin, isin) and edges (relation_type, period, evidence_ids), plus the list of evidence IDs."
+   ],
+   [
+    "p",
+    "Frontend (drawing):"
+   ],
+   [
+    "t",
+    [
+     [
+      "Piece",
+      "Where"
+     ],
+     [
+      "Library",
+      "Cytoscape.js (import at Company.tsx line 17; instance created at about line 492 with layout 'preset')"
+     ],
+     [
+      "Data to elements",
+      "visibleGraph useMemo, Company.tsx about lines 354-440"
+     ],
+     [
+      "Positions",
+      "design/graphStyle.ts computeDeterministicPositions (line 296): root on the left, neighbours in an ordered column on the right, ranked by classifyRelationRank (line 269). Fixed layout, so the picture is the same every time."
+     ],
+     [
+      "Node cards",
+      "graphStyle.ts determineNodeCardMeta (104) and generateNodeCardSvg (212): rounded cards (320 x 96) like 'KEY PERSON, Ajay Agarwal, Company Secretary'"
+     ],
+     [
+      "Styling",
+      "graphStyle.ts getCytoscapeStylesheet (496), light and dark"
+     ],
+     [
+      "Interaction",
+      "Hover dims unrelated nodes and shows a tooltip; clicking a node loads that node's own graph (explore path with Back, breadcrumbs and Reset); zoom in, out, fit and Reset buttons"
+     ]
+    ]
+   ],
+   [
+    "c",
+    "// Standard view filter (Company.tsx)\ngraphMode === 'standard'\n  ? rawEdges.filter(e => ['PROMOTER_OF','SUBSIDIARY_OF','CEO_OF','CFO_OF',\n      'COMPANY_SECRETARY_OF'].includes(e.relation_type.toUpperCase()))\n  : rawEdges            // expert: everything\n\n# Backend: serving the graph (graph_service.py, simplified)\nentity_id = await resolve_entity_id(session, identifier)   # by id, CIN or name\nnodes, edges, truncated = await graph_store.get_subgraph(entity_id, hops, ...)\nreturn Cytoscape nodes/edges + evidence_ids"
+   ],
+   [
+    "h",
+    "G. CIN and ISIN: what they mean and why they are always shown"
+   ],
+   [
+    "p",
+    "They are identity numbers, issued by authorities. They say WHICH legal entity or security this is. They do not measure the company's size, health or performance, and they are not a sector score. The only company-like hints inside the CIN are the listed letter, the industry code, the state and the incorporation year: legal facts, not a quality judgement."
+   ],
+   [
+    "t",
+    [
+     [
+      "Number",
+      "Meaning"
+     ],
+     [
+      "CIN L65920MH1994PLC080618",
+      "Corporate Identification Number: 21 characters issued by the Ministry of Corporate Affairs (Registrar of Companies) when a company is registered. Reading it: L = listed on a stock exchange; 65920 = a 5-digit industry activity code (65 is financial services, so the only sector-like hint); MH = state of registered office (Maharashtra); 1994 = year of incorporation; PLC = public limited company; 080618 = registration serial number."
+     ],
+     [
+      "ISIN INE040A01034",
+      "International Securities Identification Number (ISO 6166): 12 characters that identify one specific security, here the company's equity share. IN = India; E = a company-issued security; the middle letters and digits identify the issuer and the security class; the last digit is a check digit. It is the same everywhere in the world, which is how exchanges, depositories and data vendors refer to the same share."
+     ]
+    ]
+   ],
+   [
+    "p",
+    "Why always shown in this project:"
+   ],
+   [
+    "b",
+    "Unique identity: names are ambiguous (HDFC Bank, HDFC Ltd, HDFC Life). The entity resolver in Module 1 tries an exact CIN or ISIN match FIRST, before any alias or fuzzy name match, and never auto-merges on fuzzy names. So these two numbers are the safest keys for linking a filing to a company."
+   ],
+   [
+    "b",
+    "Traceability: a user can copy them and check the company on the MCA portal, the exchange, or SEBI documents themselves."
+   ],
+   [
+    "b",
+    "Connecting data: CIN links regulator filings (company facts, M1); ISIN links to the traded share and its prices (M2). They tie the two data sets to the same company."
+   ],
+   [
+    "b",
+    "Trust: when 'CIN: not on record' or 'Pending verification' appears, the identity is not yet confirmed, which is useful to know."
+   ]
+  ]
+ },
+ {
+  "id": "Q3",
+  "date": "2026-12-02",
+  "title": "Where is Cytoscape.js, and HDFC Bank versus HDFC Ltd",
+  "query": "Where is the Cytoscape.js file located, or is it an imported library? Also explain the difference between HDFC Bank and HDFC Ltd.",
+  "blocks": [
+   [
+    "h",
+    "1. Cytoscape.js is an imported library"
+   ],
+   [
+    "p",
+    "It is open-source software we install, not a file we wrote. Our code only imports it and gives it data and styles."
+   ],
+   [
+    "t",
+    [
+     [
+      "Item",
+      "Detail"
+     ],
+     [
+      "Declared in",
+      "frontend/package.json line 19: cytoscape ^3.34.4 (cytoscape-dagre ^4.0.1 is listed beside it; type definitions are in devDependencies)"
+     ],
+     [
+      "Installed copy",
+      "frontend/node_modules/cytoscape/ (version 3.34.4; files such as dist/cytoscape.esm.mjs). Created by npm install; not part of our source and not edited"
+     ],
+     [
+      "Imported in",
+      "frontend/src/pages/Company.tsx line 17: import cytoscape from 'cytoscape'; the instance is created at about line 492"
+     ],
+     [
+      "Our own graph code",
+      "frontend/src/design/graphStyle.ts (positions, node cards, styling) and the visibleGraph logic in Company.tsx"
+     ]
+    ]
+   ],
+   [
+    "h",
+    "2. HDFC Bank versus HDFC Ltd"
+   ],
+   [
+    "t",
+    [
+     [
+      "Name",
+      "What it is"
+     ],
+     [
+      "HDFC Bank Limited",
+      "The bank: lending and deposits. It is the company shown on the dashboard. NSE symbol HDFCBANK, ISIN INE040A01034."
+     ],
+     [
+      "HDFC Ltd",
+      "Housing Development Finance Corporation, a separate home-loan finance company. It merged into HDFC Bank in July 2023, so it no longer trades on its own. (General knowledge, not from this repository; the project data covers HDFC Bank only.)"
+     ],
+     [
+      "HDFC Life",
+      "A different company again: life insurance."
+     ],
+     [
+      "HDB Financial Services",
+      "A subsidiary of the bank. seed_all_20_companies.py line 696 records the bank as promoter holding 94.6 percent."
+     ]
+    ]
+   ],
+   [
+    "p",
+    "Why this matters here: the names look alike, so the Module 1 entity resolver matches on CIN or ISIN first and never auto-merges on a fuzzy name. The numbers differ even when the names are close."
+   ]
+  ]
+ },
+ {
+  "id": "Q4",
+  "date": "2026-12-02",
+  "title": "Where is the Module 1 pipeline code?",
+  "query": "Give me the location of the pipeline code.",
+  "blocks": [
+   [
+    "p",
+    "All paths are under backend/app/."
+   ],
+   [
+    "h",
+    "1. Orchestrators"
+   ],
+   [
+    "t",
+    [
+     [
+      "File",
+      "Role"
+     ],
+     [
+      "services/m1_ingestion/pipeline_service.py (294 lines)",
+      "IngestionPipelineService.ingest_filing_bytes: the one-call pipeline. Used by api/v1/admin.py (line 102) and scripts/batch_ingest.py. Known issue: its chunk and extract calls use outdated signatures, so run the stages individually (audit finding 18)."
+     ],
+     [
+      "workers/tasks.py (260 lines)",
+      "Celery stage tasks: parse_document, build_index, extract_candidates. Needs a Redis worker, which is not run locally."
+     ],
+     [
+      "workers/celery_app.py, api/v1/jobs.py",
+      "Celery app setup and job status endpoint"
+     ]
+    ]
+   ],
+   [
+    "h",
+    "2. Stage by stage"
+   ],
+   [
+    "t",
+    [
+     [
+      "Stage",
+      "File"
+     ],
+     [
+      "1. Registry, storage",
+      "services/m1_ingestion/registry_service.py, storage.py"
+     ],
+     [
+      "2. Parse",
+      "services/m1_ingestion/parsing_service.py"
+     ],
+     [
+      "3. Chunk",
+      "services/m1_ingestion/chunking_service.py"
+     ],
+     [
+      "4. Index",
+      "services/m1_ingestion/embedding_service.py"
+     ],
+     [
+      "5. Candidates",
+      "services/m1_extraction/gemini_service.py, extraction_service.py, chunk_selector.py, rule_matcher.py"
+     ],
+     [
+      "6. Quote guard",
+      "services/m1_extraction/guard_service.py"
+     ],
+     [
+      "7. Entity resolution",
+      "services/m1_extraction/entity_resolver.py, normalizer.py, type_guard.py"
+     ],
+     [
+      "8. Six checks",
+      "services/m1_validation/checks.py, validation_service.py"
+     ],
+     [
+      "9. Review",
+      "services/m1_review/review_service.py"
+     ],
+     [
+      "10. Facts",
+      "services/m1_facts/facts_service.py"
+     ],
+     [
+      "11. Outbox and graph",
+      "services/m1_graph/outbox_worker.py, graph_service.py, graph_store.py"
+     ]
+    ]
+   ],
+   [
+    "h",
+    "3. Related"
+   ],
+   [
+    "b",
+    "Extraction prompt: prompts/extract_v1.md (repository root)."
+   ],
+   [
+    "b",
+    "API routes: api/v1/filings.py, extraction.py, review.py, facts.py, evidence.py, entities.py, companies.py."
+   ],
+   [
+    "b",
+    "Financial figures use a separate path: scripts/import_annual_report_figures.py (page-verified, not the LLM)."
+   ]
+  ]
+ },
+ {
+  "id": "Q5",
+  "date": "2026-12-02",
+  "title": "How and why do the other modules use Module 1 data?",
+  "query": "The context file says data extracted by M1 is used by the other modules. How and why? Show which folder is where and the basic working.",
+  "blocks": [
+   [
+    "h",
+    "1. Why"
+   ],
+   [
+    "p",
+    "M1 is the single source of truth for company facts. Every fact is validated and carries evidence (document version, page, quote). If M2, M3 and M4 each read filings on their own they could disagree and none could prove a number. So they all read the same ACCEPTED facts from the same tables and can show the same evidence."
+   ],
+   [
+    "h",
+    "2. How: the shared tables"
+   ],
+   [
+    "t",
+    [
+     [
+      "Table (model file)",
+      "What it holds"
+     ],
+     [
+      "fact, evidence, fact_evidence (models/validation.py)",
+      "Accepted facts such as revenue, EPS, CEO_OF, with page and quote"
+     ],
+     [
+      "chunk (models/indexing.py)",
+      "Text and table chunks of filings with embeddings"
+     ],
+     [
+      "entity, entity_alias (models/entities.py)",
+      "Companies, people, auditors with CIN and ISIN"
+     ],
+     [
+      "company, document, document_version (models/filings.py)",
+      "Which filing a fact came from"
+     ],
+     [
+      "instrument_entity_link (models/instruments.py)",
+      "The bridge: links a market Instrument (symbol, ISIN, price bars, M2) to an M1 Entity (matched by ISIN or CIN)"
+     ]
+    ]
+   ],
+   [
+    "h",
+    "3. Who reads what"
+   ],
+   [
+    "t",
+    [
+     [
+      "Module and file",
+      "What it takes from M1"
+     ],
+     [
+      "M2 Compare: services/market/compare_service.py (about lines 299-345)",
+      "Goes instrument to instrument_entity_link to entity, then selects Fact rows with status ACCEPTED, relation in the filing list, numeric value. Groups by fiscal period and attaches evidence chips so a user can click a number and see its page."
+     ],
+     [
+      "M2 Filing Q&A: services/m2_rag/retriever.py",
+      "Reads Chunk rows (text and tables), the Fact and Evidence rows, and graph relations for the company; the answer cites page and quote."
+     ],
+     [
+      "M2 Company Intelligence page: api/v1/companies.py, evidence.py",
+      "Facts list, evidence viewer and graph (see Q2)."
+     ],
+     [
+      "M3 Tutor: services/m3_learning/context_resolver.py (about lines 371-440)",
+      "Binds a company, period and basis, fetches the Fact rows that a formula needs (for example net profit and equity for ROE), and builds worked examples in Decimal. Numbers are read from facts, not generated."
+     ],
+     [
+      "M4 Portfolio: services/m4_portfolio/",
+      "Does NOT read M1 facts. It uses Instrument and PriceBar (M2 market data) and its own ledger tables. M4 touches M1 only indirectly, through the stock pages and tutor popovers around it."
+     ]
+    ]
+   ],
+   [
+    "h",
+    "4. Basic working"
+   ],
+   [
+    "c",
+    "Filing PDF --M1 pipeline--> fact / evidence / chunk / entity  (SQLite)\n                                          |\n        instrument_entity_link (ISIN/CIN)  |\n   M2 compare ---------------------------+--> numbers + evidence chips\n   M2 filing Q&A ------------------------+--> chunks + facts + graph, cited answer\n   M3 tutor -----------------------------+--> facts for worked examples\n   M4 portfolio -- prices (PriceBar) only, no M1 facts"
+   ],
+   [
+    "h",
+    "5. Folder map (under backend/app/)"
+   ],
+   [
+    "t",
+    [
+     [
+      "Folder",
+      "Content"
+     ],
+     [
+      "models/",
+      "Shared tables: validation.py, indexing.py, entities.py, filings.py, instruments.py, market.py, glossary.py, chat.py, portfolio.py"
+     ],
+     [
+      "services/m1_ingestion, m1_extraction, m1_validation, m1_review, m1_facts, m1_graph",
+      "Module 1: produces the facts"
+     ],
+     [
+      "services/market, m2_compare, m2_comparison, m2_rag, llm",
+      "Module 2: prices, compare, insights, filing Q&A, summaries"
+     ],
+     [
+      "services/m3_learning",
+      "Module 3: glossary, tutor, examples"
+     ],
+     [
+      "services/m4_portfolio",
+      "Module 4: ledger, orders, analytics, debrief"
+     ],
+     [
+      "api/v1/",
+      "Routes for all modules"
+     ],
+     [
+      "repositories/public_facts_repository.py",
+      "Query helper for public facts and coverage state"
+     ]
+    ]
+   ],
+   [
+    "p",
+    "Rule that protects users: only facts with status ACCEPTED are read by other modules, and each such fact keeps its evidence link, so a number shown anywhere can be traced back to a page."
+   ]
+  ]
+ },
+ {
+  "id": "Q6",
+  "date": "2026-12-02",
+  "title": "Compare and Ask module: full working, Beginner vs Expert, derived numbers and formulas",
+  "query": "Explain the entire working of the Compare and Ask module from start to end; the Beginner and Expert difference; what the terms mean in each; and how derived numbers are computed, with the formulas.",
+  "blocks": [
+   [
+    "h",
+    "1. Start to end"
+   ],
+   [
+    "c",
+    "Pick 2-12 stocks (InstrumentPicker) -> POST /v1/compare {instrument_ids, tier}\n  -> CompareService.compare: for each stock x each metric of the tier:\n       filing metric?  -> M1 facts via instrument_entity_link (+ evidence)\n       price metric?   -> real end-of-day bars (never demo-seed)\n       else            -> 'not available', never invented\n  -> leader per row, comparability warnings -> JSON\n  -> in parallel: GET /compare/prices (rebased chart), GET /compare/shareholding\n  -> if signed in: POST /compare/summary (insights + optional LLM wording, validated)\n  -> UI renders cards, charts, scorecard, summary; every number can open its evidence"
+   ],
+   [
+    "t",
+    [
+     [
+      "Piece",
+      "Where"
+     ],
+     [
+      "Page",
+      "frontend/src/pages/Compare.tsx (535 lines); tier toggle at line 50, saved in localStorage"
+     ],
+     [
+      "Components",
+      "components/domain/InstrumentPicker.tsx, AtAGlanceSection.tsx (beginner cards), CompareCharts.tsx, ComparisonTable.tsx (full scorecard), CompareSummaryPanel.tsx, EvidenceModal.tsx, ValueSourcePopover.tsx"
+     ],
+     [
+      "Routes",
+      "backend/app/api/v1/compare.py: POST /compare, POST /compare/summary, GET /compare/prices, GET /compare/shareholding"
+     ],
+     [
+      "Core logic",
+      "backend/app/services/market/compare_service.py (1054 lines)"
+     ],
+     [
+      "Metric list",
+      "services/market/parameters.py (METRIC_REGISTRY); formulas for the glossary in formula_registry.py"
+     ],
+     [
+      "Price maths",
+      "services/market/real_prices.py"
+     ],
+     [
+      "Insights and summary",
+      "services/m2_comparison/insights.py (deterministic InsightEngine), services/llm/ (fact pack, summary validator)"
+     ]
+    ]
+   ],
+   [
+    "h",
+    "2. Beginner vs Expert"
+   ],
+   [
+    "p",
+    "Selected by the tier in the request. get_metrics_for_tier (parameters.py line 431): BEGINNER returns the 15 beginner metrics; EXPERT returns all 31 (the 15 plus 16 expert-only). The same data and code run for both; the tier only changes which rows, which label, and which note is shown."
+   ],
+   [
+    "t",
+    [
+     [
+      "",
+      "Beginner view",
+      "Expert view"
+     ],
+     [
+      "Layout",
+      "At a glance cards, charts, summary panel, then a collapsed 'See every number' table",
+      "Charts, then the full scorecard table directly, then summary"
+     ],
+     [
+      "Labels",
+      "plain_label, for example 'Company Size (Market Cap)'",
+      "expert_label, for example 'Market Capitalization (INR Cr)'"
+     ],
+     [
+      "Notes",
+      "beginner_explanation in plain words",
+      "expert_note with the formula or basis"
+     ],
+     [
+      "Metrics",
+      "15",
+      "31"
+     ]
+    ]
+   ],
+   [
+    "h",
+    "3. Beginner metrics and what they mean"
+   ],
+   [
+    "t",
+    [
+     [
+      "Metric",
+      "Meaning"
+     ],
+     [
+      "Last Price",
+      "Latest end-of-day close of one share"
+     ],
+     [
+      "Company Size (Market Cap)",
+      "Total market value of all shares"
+     ],
+     [
+      "1-Year Return",
+      "Percentage gain or loss over about a year"
+     ],
+     [
+      "3-Year Annual Return (CAGR)",
+      "Smoothed yearly growth rate over three years"
+     ],
+     [
+      "52-Week Range Position",
+      "Where the price sits between the year's low (0%) and high (100%)"
+     ],
+     [
+      "P/E Ratio",
+      "Rupees investors pay per Re 1 of yearly profit. Lower is generally considered cheaper"
+     ],
+     [
+      "Dividend Yield",
+      "Yearly dividend as a percentage of price"
+     ],
+     [
+      "Net Profit Margin",
+      "Profit kept from each Rs 100 of sales"
+     ],
+     [
+      "Revenue, Net Profit (latest filing year)",
+      "Amounts as reported in the filing, in Rs crore"
+     ],
+     [
+      "Revenue Growth (YoY)",
+      "How much sales grew versus the previous year"
+     ],
+     [
+      "Debt-to-Equity",
+      "Borrowings per Re 1 of shareholder money. Lower generally means less debt"
+     ],
+     [
+      "Promoter and Public Holding %",
+      "Share of the company held by founders and by the public"
+     ],
+     [
+      "1-Year Volatility",
+      "How bumpy the price was. Lower is calmer"
+     ]
+    ]
+   ],
+   [
+    "h",
+    "4. Expert-only metrics and what they mean"
+   ],
+   [
+    "t",
+    [
+     [
+      "Metric",
+      "Meaning"
+     ],
+     [
+      "P/B",
+      "Price divided by book value per share"
+     ],
+     [
+      "EV/EBITDA",
+      "Enterprise value (market cap plus net debt) over operating profit before interest, tax, depreciation"
+     ],
+     [
+      "ROE",
+      "Profit as a percentage of shareholders' equity"
+     ],
+     [
+      "ROCE",
+      "Operating profit over capital employed (total assets minus current liabilities)"
+     ],
+     [
+      "Operating (EBITDA) Margin",
+      "Operating profit over revenue"
+     ],
+     [
+      "Interest Coverage",
+      "How many times operating profit covers interest cost"
+     ],
+     [
+      "Promoter Pledged %",
+      "Share of promoter holding pledged as loan security. Lower is safer"
+     ],
+     [
+      "FII and DII Holding %",
+      "Foreign and domestic institutional ownership"
+     ],
+     [
+      "Beta vs Nifty 50",
+      "How strongly the stock moves with the index (1 = moves with it)"
+     ],
+     [
+      "Max Drawdown (3Y)",
+      "Biggest fall from a peak to a later low"
+     ],
+     [
+      "NIM, Gross NPA, Net NPA, CRAR, CASA",
+      "Bank measures: net interest margin, bad loans (gross and net), capital adequacy, low-cost deposit share"
+     ]
+    ]
+   ],
+   [
+    "h",
+    "5. How the numbers are produced"
+   ],
+   [
+    "p",
+    "Every number has a provenance class. FILING_VERIFIED: taken straight from an M1 fact with a page quote. DERIVED: calculated by us from verified inputs (the ids of the input facts are stored, so the popover can show them). PROVIDER_REPORTED: from a data provider. A row mixing classes shows the weakest. If no verified source exists the cell says not available with a reason; nothing is invented."
+   ],
+   [
+    "h",
+    "6. Derived from filing figures (compare_service.py, _filing_metric, lines 428-545)"
+   ],
+   [
+    "t",
+    [
+     [
+      "Metric",
+      "Formula as coded"
+     ],
+     [
+      "Net Profit Margin %",
+      "PAT / Revenue from operations x 100 (same filing period; needs revenue above 0; rounded to 0.1)"
+     ],
+     [
+      "Revenue Growth YoY %",
+      "(Revenue this FY / Revenue previous FY - 1) x 100, both from the same filing"
+     ],
+     [
+      "ROE %",
+      "PAT / year-end Total Equity x 100"
+     ],
+     [
+      "Debt-to-Equity",
+      "Total Borrowings / Total Equity"
+     ],
+     [
+      "P/E",
+      "Latest real close / basic EPS of the latest filing year. If EPS is zero or negative: not meaningful, flagged NEGATIVE_EARNINGS"
+     ],
+     [
+      "Market Cap (Rs Cr)",
+      "Latest close x shares outstanding at fiscal year end / 10,000,000"
+     ],
+     [
+      "Dividend Yield %",
+      "Dividend per share (filing) / latest close x 100"
+     ],
+     [
+      "Shown directly (not derived)",
+      "Revenue, Net Profit, Promoter, FII, DII, Public, Pledged %, Gross and Net NPA, CRAR, CASA, NIM: read straight from filing facts"
+     ]
+    ]
+   ],
+   [
+    "h",
+    "7. Derived from prices (real_prices.py, end-of-day bars, never demo-seed)"
+   ],
+   [
+    "t",
+    [
+     [
+      "Metric",
+      "Formula as coded"
+     ],
+     [
+      "1-Year Return %",
+      "(Last close / close on or before last date minus the window) - 1, x 100; None if history is too short"
+     ],
+     [
+      "3-Year CAGR %",
+      "((Last close / close 3 x 365 days earlier) ^ (1/3) - 1) x 100"
+     ],
+     [
+      "52-Week Position %",
+      "(Last - Low) / (High - Low) x 100 over the last 365 days"
+     ],
+     [
+      "1-Year Volatility %",
+      "Sample standard deviation of daily log returns over the last 252 sessions x sqrt(252) x 100; needs at least 60 points"
+     ],
+     [
+      "Beta",
+      "Covariance of daily simple returns with Nifty 50 / Variance of Nifty returns, over the last 250 common sessions; needs at least 60"
+     ],
+     [
+      "Max Drawdown 3Y %",
+      "Largest (peak - later close) / peak over three years, shown as a positive number; None if history is shorter"
+     ]
+    ]
+   ],
+   [
+    "h",
+    "8. Differences between the registry notes and the code (be ready to explain)"
+   ],
+   [
+    "b",
+    "ROE: the note says average equity; the code uses year-end total equity."
+   ],
+   [
+    "b",
+    "P/E: the note says trailing 12-month diluted EPS; the code uses basic EPS from the latest filing year with the latest price."
+   ],
+   [
+    "b",
+    "Market cap: the note says free-float shares; the code uses total shares outstanding at fiscal year end."
+   ],
+   [
+    "b",
+    "1-Year return: the note says 250 sessions; the code uses a calendar-day window."
+   ],
+   [
+    "b",
+    "P/B, EV/EBITDA, ROCE, Operating Margin and Interest Coverage are in the list but no code path computes them yet, so they show 'No verified source is connected'."
+   ],
+   [
+    "b",
+    "Debt-to-Equity, EV/EBITDA and Interest Coverage are marked not applicable for banks, NBFCs and insurers (customer deposits are not industrial debt)."
+   ],
+   [
+    "h",
+    "9. Leader labels and the summary"
+   ],
+   [
+    "p",
+    "_compute_leader (line 624): NEUTRAL metrics never get a leader. Needs at least 2 comparable values. Exact tie: Tied. Within 2% relative: Similar. Otherwise the Highest (or Lowest, when lower is favoured) stock gets a label with the note 'generally considered stronger on this measure'. Rows flagged negative earnings, missing or not comparable are skipped. This is a per-row factual label, not an overall score or ranking, but it is a Highest or Lowest marker, so word it that way in the viva."
+   ],
+   [
+    "p",
+    "Summary: POST /compare/summary needs a signed-in user. InsightEngine (m2_comparison/insights.py) builds up to 8 deterministic insights from the numbers. A model may only reword them (Groq, then Gemini, then template); a validator checks numbers and advice wording. This route can call an LLM; with the keys blanked it uses the template."
+   ],
+   [
+    "h",
+    "10. What 'Ask' is"
+   ],
+   [
+    "b",
+    "On this page, 'Ask chatbot about this measure' and the suggested questions open the Financial Terms tutor (/terms?q=...), which is M3."
+   ],
+   [
+    "b",
+    "Natural-language questions about a filing are answered on each company's Stock page (StockPage.tsx calls POST /v1/chat/query, M2 filing Q&A with page citations)."
+   ]
+  ]
+ },
+ {
+  "id": "Q7",
+  "date": "2026-12-02",
+  "title": "How does the LLM get the data?",
+  "query": "How does the LLM get the data?",
+  "blocks": [
+   [
+    "h",
+    "1. Short answer"
+   ],
+   [
+    "p",
+    "The LLM never reads the database, the filings or the internet. Our code first selects and computes the facts, packs them into a small JSON block, and pastes that block into the prompt text together with a system prompt of strict rules. The model only sees what is in that block, and its output is checked afterwards by a deterministic validator. If the check fails, a template answer is used."
+   ],
+   [
+    "c",
+    "DB (facts, prices, ledger) -> our code builds a pack -> prompt = rules file + pack JSON\n   -> model (Groq, then Gemini) returns JSON -> validator checks numbers and wording\n   -> pass: show it    fail: retry once, then template"
+   ],
+   [
+    "h",
+    "2. What each feature sends"
+   ],
+   [
+    "t",
+    [
+     [
+      "Feature",
+      "What is put in the prompt"
+     ],
+     [
+      "Compare summary (M2)",
+      "build_fact_pack (services/llm/fact_pack.py): company names, symbols, sector, every value with an id (v1, v2 ...), display value, unit, period, provenance and quality flags, plus up to 6 (beginner) or 8 (expert) deterministic insights from InsightEngine. Demo or illustrative values are excluded or flagged. System prompt: prompts/summary_v2.md. Sent as JSON by summary_service._execute_summary_pipeline."
+     ],
+     [
+      "Filing Q&A (M2)",
+      "qa_service.py (about line 428): the question plus an evidence pack of the top retrieved passages, each as {id e1.., page, section, quote}. Only retrieved filing text is sent. System prompt: prompts/qa_v1.md."
+     ],
+     [
+      "Terms paraphrase (M3)",
+      "paraphrase_service.py (line 254): the term, learner level, approved definition and formula, computed numbers and result, permitted evidence ids and the deterministic baseline text. System prompt: prompts/term_paraphrase_v1.md. Personal data in the user's message is masked first (chat_preprocessor.mask_pii: email, phone, PAN, Aadhaar)."
+     ],
+     [
+      "Terms chat (M3)",
+      "Cleaned and masked question plus approved glossary content; advice and prediction questions get a fixed reply and no model call. Prompt: prompts/term_chat_v1.md."
+     ],
+     [
+      "Portfolio debrief (M4)",
+      "A session fact pack built from the learner's own ledger: settings, headline analytics, behaviour metrics, allowed glossary terms and citations. Prompts: prompts/session_debrief_v1.md and v2.md. The portfolio page's 'What was sent' drawer shows this payload."
+     ]
+    ]
+   ],
+   [
+    "h",
+    "3. How the model is kept honest"
+   ],
+   [
+    "b",
+    "Value citations: every number in the answer must cite a value id from the pack (summary) or an evidence id (Q&A, paraphrase)."
+   ],
+   [
+    "b",
+    "Validators: summary_validator.py, m2_rag/validator.py, TermParaphraseValidator, DebriefValidator check that numbers match the pack and that banned advice words are absent."
+   ],
+   [
+    "b",
+    "Retry then fallback: the summary pipeline retries once with the failed checks added to the prompt, then tries Gemini, then uses the template summarizer."
+   ],
+   [
+    "b",
+    "Limits: per-user hourly rate limit and daily global caps in summary_service; results are cached by a key made from the pack, model and tier."
+   ],
+   [
+    "b",
+    "Clients: services/llm/groq_client.py and gemini_client.py behind client_interface.py. Keys come from .env; with the keys blank no call is made and templates are used (current local setting)."
+   ],
+   [
+    "h",
+    "4. Where to look"
+   ],
+   [
+    "t",
+    [
+     [
+      "Item",
+      "File"
+     ],
+     [
+      "Pack building",
+      "backend/app/services/llm/fact_pack.py"
+     ],
+     [
+      "Pipeline and caps",
+      "backend/app/services/llm/summary_service.py"
+     ],
+     [
+      "Checks",
+      "backend/app/services/llm/summary_validator.py"
+     ],
+     [
+      "Fallback text",
+      "backend/app/services/llm/template_summarizer.py"
+     ],
+     [
+      "Prompts",
+      "prompts/ (summary_v2.md, qa_v1.md, term_paraphrase_v1.md, term_chat_v1.md, session_debrief_v2.md)"
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Q8",
+  "date": "2026-12-02",
+  "title": "Module 3 (Financial Terms tutor): working from start to end",
+  "query": "Explain the working of M3 from start to end.",
+  "blocks": [
+   [
+    "h",
+    "1. Purpose"
+   ],
+   [
+    "p",
+    "Help a beginner understand finance terms using real company figures, without ever advising or predicting. The page is Financial Terms (frontend/src/pages/Terms.tsx, 1140 lines) with two tabs: Chat and Browse terms."
+   ],
+   [
+    "h",
+    "2. The pieces"
+   ],
+   [
+    "t",
+    [
+     [
+      "Piece",
+      "File (backend/app/services/m3_learning unless noted)"
+     ],
+     [
+      "Glossary",
+      "glossary_service.py, table glossary_term (models/glossary.py): 78 approved terms with definition, formula, related terms"
+     ],
+     [
+      "Formulas",
+      "services/market/formula_registry.py: approved formulas shared with M2"
+     ],
+     [
+      "Preprocessor",
+      "chat_preprocessor.py: cleaning, PII masking (email, phone, PAN, Aadhaar), language detection, intent routing"
+     ],
+     [
+      "Chatbot",
+      "chatbot_service.py (1301 lines): orchestrates every chat message"
+     ],
+     [
+      "Context resolver",
+      "context_resolver.py: finds the company, period and facts behind an example; builds difficulty-adapted explanations"
+     ],
+     [
+      "Example engine",
+      "example_engine.py: builds worked example cards in exact Decimal (real company card or synthetic card)"
+     ],
+     [
+      "Paraphrase",
+      "paraphrase_service.py: optional model rewording of an approved explanation"
+     ],
+     [
+      "Validators",
+      "chat_validator.py and TermParaphraseValidator: numbers and banned phrases"
+     ],
+     [
+      "Admin editing",
+      "glossary_editing.py: unknown-term queue, drafts, approve or reject"
+     ],
+     [
+      "Routes",
+      "api/v1/terms.py and glossary.py under /v1"
+     ]
+    ]
+   ],
+   [
+    "h",
+    "3. Browse tab flow (no chat)"
+   ],
+   [
+    "c",
+    "GET /v1/terms (search, category) -> list of approved terms\nGET /v1/terms/{id} -> definition, formula, related terms\nGET /v1/terms/{id}/example-options -> companies that can be used\nPOST /v1/terms/example -> ExampleCard (worked example, numbers computed in Decimal)"
+   ],
+   [
+    "h",
+    "4. Chat flow, step by step (chatbot_service.chat, lines 63-193)"
+   ],
+   [
+    "t",
+    [
+     [
+      "Step",
+      "What happens"
+     ],
+     [
+      "1",
+      "Mask personal data in the message"
+     ],
+     [
+      "2",
+      "Detect language"
+     ],
+     [
+      "3",
+      "Resolve terms (match against the glossary) and the stock mentioned, if any"
+     ],
+     [
+      "4",
+      "Route the intent: TERM_EXPLAIN, TERM_WITH_STOCK, COMPARE_TERMS, HOW_TO_READ, GENERAL_CONCEPT, ADVICE_REQUEST, PREDICTION_REQUEST, OFF_TOPIC, SMALL_TALK, UNCLEAR"
+     ],
+     [
+      "5",
+      "ADVICE or PREDICTION: fixed redirect reply, no model call"
+     ],
+     [
+      "6",
+      "SMALL_TALK and OFF_TOPIC: fixed replies, no model call"
+     ],
+     [
+      "7",
+      "Check the in-memory response cache for an identical query (same terms, stock, level, language)"
+     ],
+     [
+      "8",
+      "Choose mode: GROUNDED (term found in the glossary) or GENERAL. A term the glossary lacks is saved to the unknown_term queue"
+     ],
+     [
+      "9",
+      "Build the knowledge pack and a deterministic example card (real company figures from M1 facts and M2 prices, or a synthetic illustration)"
+     ],
+     [
+      "10",
+      "Generate: Groq, then Gemini, then the deterministic template; each model output is checked by the validator"
+     ],
+     [
+      "11",
+      "Cache the answer, save the message to an owner-scoped chat session, allow thumbs feedback"
+     ]
+    ]
+   ],
+   [
+    "h",
+    "5. Worked examples"
+   ],
+   [
+    "b",
+    "Real company card (_build_real_company_card, example_engine.py line 661): inputs are M1 facts and prices, with provenance classes; a derived result takes the weakest input class."
+   ],
+   [
+    "b",
+    "Synthetic card (line 471): clearly labelled illustrative numbers when no real data fits."
+   ],
+   [
+    "b",
+    "All arithmetic uses Decimal. A neutral-vocabulary check (line 1023) rejects wording that sounds like advice."
+   ],
+   [
+    "b",
+    "Learner level changes the wording: beginner, intermediate (and advanced in the code). The page toggles beginner and intermediate (context_resolver.py line 839)."
+   ],
+   [
+    "h",
+    "6. Safety rules"
+   ],
+   [
+    "b",
+    "No advice and no prediction: fixed redirect, no model call."
+   ],
+   [
+    "b",
+    "Numbers in an answer must match the allowed values (chat_validator.py). Banned phrases are checked against configuration files under config/."
+   ],
+   [
+    "b",
+    "Failure of any check returns the deterministic template answer."
+   ],
+   [
+    "b",
+    "Chat sessions are owner-scoped: another user's session id returns 404. Users can rename and delete sessions."
+   ],
+   [
+    "h",
+    "7. Unknown-term loop and admin"
+   ],
+   [
+    "p",
+    "Questions the glossary cannot answer are stored in unknown_term. An admin drafts a term from it (/admin/glossary/unknown-terms/{id}/draft), edits it, and approves or rejects it. The glossary grows only with human approval. Admin pages: Glossary, Unknown terms, Terms feedback, Terms usage (frontend/src/pages/admin)."
+   ],
+   [
+    "h",
+    "8. Honest limits"
+   ],
+   [
+    "b",
+    "The tutor chat calls Groq then Gemini when keys are set, so /v1/terms/chat can call an LLM (the keys are currently blank, so templates are used)."
+   ],
+   [
+    "b",
+    "Faithfulness of model-reworded answers and live-model latency are not measured; resilience drills used mock clients."
+   ],
+   [
+    "b",
+    "Expert-review and usefulness-survey results must be quoted only as the files in eval/ report them."
+   ]
+  ]
+ },
+ {
+  "id": "Q9",
+  "date": "2026-12-02",
+  "title": "Where do the 78 glossary terms, examples and explanations come from?",
+  "query": "Are there any papers, facts or studies from which we derived the 78 glossary terms, and from where did we take the examples and explanations?",
+  "blocks": [
+   [
+    "h",
+    "1. Short answer"
+   ],
+   [
+    "p",
+    "No academic papers or studies. The terms are standard finance and regulatory vocabulary. Each of the 78 approved terms (table glossary_term in data/regintel.db) carries exactly one source reference in its source_refs field, and the references are to Indian regulations, accounting standards, exchange education material and two company offer documents. The wording of the definitions, analogies and explanations was written for this project (drafted by script, see scripts/draft_glossary.py) and is not copied from a paper."
+   ],
+   [
+    "h",
+    "2. What the 78 source references point to (counted from the database)"
+   ],
+   [
+    "t",
+    [
+     [
+      "Source family",
+      "Count"
+     ],
+     [
+      "Companies Act 2013 (including Schedule III)",
+      "16"
+     ],
+     [
+      "SEBI ICDR Regulations 2018",
+      "15"
+     ],
+     [
+      "Company offer documents: Waaree Energies DRHP (4), Premier Energies DRHP (2)",
+      "6"
+     ],
+     [
+      "NISM Certification Manual",
+      "3"
+     ],
+     [
+      "ICAI Guidance Notes and Technical Guide on ratios",
+      "3"
+     ],
+     [
+      "SEBI circulars (Categorization, Circuit Breaker), LODR 2015 (2 entries), Buy-Back Regulations, SCRR 1957",
+      "6"
+     ],
+     [
+      "Ind AS 28, 33, 110, and Ministry of Corporate Affairs",
+      "4"
+     ],
+     [
+      "NSE and BSE education and index methodology documents",
+      "8"
+     ],
+     [
+      "Others (single entries)",
+      "remainder"
+     ]
+    ]
+   ],
+   [
+    "p",
+    "Categories: profitability 19, ownership 15, IPO 13, risk 13, regulatory 10, balance sheet 8. All 78 have status APPROVED."
+   ],
+   [
+    "h",
+    "3. Where the explanation fields come from"
+   ],
+   [
+    "b",
+    "Each term has definition, plain meaning, why it matters, how to read it, analogy, common misconceptions, limitations, related terms and a history note. These were authored in this project through scripts/draft_glossary.py and config files, with the rule 'no invented company numbers, no advice'."
+   ],
+   [
+    "b",
+    "Formulas come from services/market/formula_registry.py (standard textbook definitions such as PAT / revenue, EBIT / capital employed)."
+   ],
+   [
+    "b",
+    "The audit_log of each term records PEDAGOGY_ENRICHED with a curator account name and a timestamp (2026-11-19)."
+   ],
+   [
+    "h",
+    "4. Where the examples come from"
+   ],
+   [
+    "b",
+    "Real examples: numbers read from Module 1 facts (annual-report importer, page-verified) and Module 2 prices for the selected company, with provenance shown."
+   ],
+   [
+    "b",
+    "Synthetic examples: round-number teaching values, labelled 'not company data' (PROJECT_CONTEXT.md, provenance class SYNTHETIC)."
+   ],
+   [
+    "b",
+    "Nothing is generated by a model in the example numbers; they are computed in Decimal by example_engine.py."
+   ],
+   [
+    "h",
+    "5. Things to be careful about when presenting"
+   ],
+   [
+    "b",
+    "A source reference is a pointer to where the concept is defined; it is not a study that the project replicated. Do not call the glossary 'derived from research papers'."
+   ],
+   [
+    "b",
+    "The reviewed_by values are account names (sebi_nism_curator for 40 terms, admin_curator for 35). They do not prove that SEBI or NISM reviewed anything. Three terms (ipo, nse, bse) have no reviewer recorded although they are APPROVED. Say 'curated by the team', not 'verified by NISM'."
+   ],
+   [
+    "b",
+    "docs/GLOSSARY_TODO.md (an audit of an earlier 40-term draft) says 10 terms had no verified citation and were left empty on purpose (operating profit, ROCE, book value, current ratio, interest coverage, face value, P/E, P/B, EV/EBITDA, CAGR). The current database shows a source for all 78, so those were filled in later. Their exact clauses and the DRHP page numbers were not re-checked against the PDFs in this session; check a few before the viva."
+   ],
+   [
+    "b",
+    "Honest answer to an examiner: terms come from standard Indian regulatory and accounting vocabulary with cited sources; wording is our own; faithfulness of model-reworded answers is not measured."
+   ]
+  ]
+ },
+ {
+  "id": "Q10",
+  "date": "2026-12-02",
+  "title": "How do we justify choosing these 78 glossary terms?",
+  "query": "An examiner may ask how we decided on these 78 terms, since other terms could also be in a glossary. What concrete argument or proof do we have?",
+  "blocks": [
+   [
+    "h",
+    "1. The honest starting point"
+   ],
+   [
+    "p",
+    "The repository has no record of a formal selection study: no frequency count of terms across filings, no comparison against a published syllabus, and no decision entry in docs/DECISIONS.md. So do not claim the 78 are the 'correct' or 'complete' set. The defensible claim is narrower: the 78 are a scoped, curated set chosen so that a beginner can understand what the platform itself shows, and the set can grow under human control. What follows is the evidence that exists today, measured from the database and code."
+   ],
+   [
+    "h",
+    "2. Argument 1: scope. Terms exist to explain what the platform displays"
+   ],
+   [
+    "p",
+    "Compare shows 31 metrics (parameters.py). Checking each metric against the 78 terms by concept:"
+   ],
+   [
+    "t",
+    [
+     [
+      "Result",
+      "Metrics"
+     ],
+     [
+      "Covered by a glossary term (22 of 31)",
+      "Market cap, CAGR, 52-week range, P/E, dividend yield, net margin (pat-margin), revenue, net profit (pat), debt-to-equity, promoter holding, volatility, P/B, EV/EBITDA, ROE, ROCE, operating margin (ebitda-margin), interest coverage, promoter pledge, FII, DII, beta, drawdown"
+     ],
+     [
+      "No term yet (9 of 31)",
+      "Last traded price, 1-year return, revenue growth, public holding, net interest margin, gross NPA, net NPA, capital adequacy ratio, CASA ratio"
+     ]
+    ]
+   ],
+   [
+    "p",
+    "So the strong claim available is: 22 of 31 compare metrics (71 percent) have a glossary term. The nine gaps include all the bank measures, which matters because banks are in the dataset (HDFC Bank, ICICI, Axis). Fix these before the viva or state them openly as known gaps."
+   ],
+   [
+    "b",
+    "Also note: the metric registry's glossary_slug values do not match the glossary ids for 18 metrics (for example 'ev-ebitda' vs 'ev-to-ebitda', 'net-profit-margin' vs 'pat-margin'). The terms mostly exist under other ids, but the links in the registry are not reliable; clicking through should be tested."
+   ],
+   [
+    "h",
+    "3. Argument 2: scope. Vocabulary of the documents the platform reads"
+   ],
+   [
+    "p",
+    "The categories follow what a reader meets in a DRHP, RHP and annual report: ownership 15 (promoter, pledge, FII, DII), IPO 13 (price band, anchor investor, fresh issue, offer for sale, DRHP, RHP), regulatory 10, profitability 19, risk 13, balance sheet 8. This is a design rationale, not a measured frequency; it was not counted against the 33 filings."
+   ],
+   [
+    "h",
+    "4. Argument 3: audience. Beginner focus"
+   ],
+   [
+    "p",
+    "62 of 78 terms are beginner level, 15 intermediate, 1 advanced. 17 have a formula tied to the shared formula registry, 34 link to an example metric that the example engine can fill with real company figures. Every term has a source reference (78 of 78) and status APPROVED."
+   ],
+   [
+    "h",
+    "5. Argument 4: the set is open but controlled"
+   ],
+   [
+    "p",
+    "Questions the glossary cannot answer are logged in unknown_term; an admin drafts, edits and approves. Today 3 entries are pending: stochastic oscillator, cup and handle pattern, MACD histogram divergence (17 to 19 asks each). They are technical-analysis concepts, which is deliberately out of scope because the platform is about fundamentals, filings and regulation, not chart trading. That is evidence of a scope boundary and of a demand signal, and the loop gives a stated process for adding terms later."
+   ],
+   [
+    "h",
+    "6. Argument 5: literature"
+   ],
+   [
+    "p",
+    "PROJECT_CONTEXT.md (reference R7) cites Finlingo, a conversational financial-literacy assistant (IEEE ICTMOD 2024), as related work: the tutor is built on a curated glossary with real company examples rather than a trained model. This supports the approach of curating, not any particular count of terms."
+   ],
+   [
+    "h",
+    "7. Evidence files to be careful with"
+   ],
+   [
+    "p",
+    "eval/ contains m3_expert_review_aggregated.json (30 ratings, mean about 4.9 of 5), m3_usefulness_aggregated.json (12 volunteers, 60 interactions, mean clarity 4.87) and m3_faithfulness_benchmark_results.json (100 questions, 100 percent definition exactness, median latency about 5 ms). The latency figure suggests the benchmark ran on templates and fixtures rather than live models. I cannot tell from the files whether the reviewers and volunteers were real people. Before quoting any of them, confirm with the team who rated, when, and how. If they were simulated, do not present them as user studies."
+   ],
+   [
+    "h",
+    "8. Small defects to fix"
+   ],
+   [
+    "b",
+    "One dangling related-term link: anchor-investor points to 'qib', which is not a term (237 related links in total)."
+   ],
+   [
+    "b",
+    "Three APPROVED terms (ipo, nse, bse) have no reviewer recorded."
+   ],
+   [
+    "b",
+    "Module 4's debrief uses a separate 15-term list (config/glossary_terms.yaml: diversification, benchmark, turnover, holding period and so on), of which most are not among the 78. Know this if asked 'is there one glossary?'."
+   ],
+   [
+    "h",
+    "9. Suggested viva answer"
+   ],
+   [
+    "p",
+    "We did not claim a universal glossary. We scoped it to what a beginner needs to read this platform: every metric on the compare page, the vocabulary of offer documents and annual reports, and the market and risk terms used in the portfolio simulator. 22 of 31 compare metrics are covered and the nine bank and price measures are listed as the next additions. Each term has a cited regulatory or accounting source and is approved by a human. Terms we do not have are logged from real questions and added only after review, and we deliberately exclude technical-analysis terms."
+   ],
+   [
+    "h",
+    "10. Quick ways to strengthen it (not done yet)"
+   ],
+   [
+    "b",
+    "Add the nine missing terms and fix the registry slug links."
+   ],
+   [
+    "b",
+    "Count how often each of the 78 terms appears in the 33 ingested filings, and which filing terms are missing from the glossary; this gives a measured coverage figure."
+   ],
+   [
+    "b",
+    "Map the 78 terms to the NISM or SEBI investor-education syllabus headings as an outside benchmark."
+   ]
+  ]
+ },
+ {
+  "id": "Q11",
+  "date": "2026-12-02",
+  "title": "Is the LLM call wrapped with structured input and output?",
+  "query": "Do we just send a query and the LLM answers, or have we wrapped the LLM API call with structured input and output (JSON)?",
+  "blocks": [
+   [
+    "h",
+    "1. Short answer"
+   ],
+   [
+    "p",
+    "Yes, it is wrapped; we do not just send a free-text question. Input is a structured block our code builds from the database. Output must be JSON, parsed into a typed schema, and then checked by deterministic validators. There is no transformer model, fine-tuning or local model in the project: the models are hosted APIs (Groq and Gemini) called over HTTP with httpx."
+   ],
+   [
+    "h",
+    "2. The wrapper (services/llm/)"
+   ],
+   [
+    "t",
+    [
+     [
+      "Piece",
+      "What it does"
+     ],
+     [
+      "client_interface.py",
+      "Abstract LlmClient with one method, generate_json(prompt, system_prompt, temperature=0.1, max_tokens=2048). Returns LlmCallResult: raw_text, parsed_json, token counts, model_id, source. Every provider looks the same to the rest of the code."
+     ],
+     [
+      "groq_client.py",
+      "POST to Groq's OpenAI-compatible chat endpoint with response_format json_object, 30 second timeout, clear errors for timeout and HTTP 429 (retry-after parsed)."
+     ],
+     [
+      "gemini_client.py",
+      "POST to Gemini generateContent with system_instruction, responseMimeType application/json, temperature 0.1, 30 second timeout."
+     ],
+     [
+      "summary_service.py",
+      "Builds the prompt, applies rate limits and caps, tries Groq, retries once with the failed checks added, then Gemini, then template."
+     ]
+    ]
+   ],
+   [
+    "h",
+    "3. Structured input"
+   ],
+   [
+    "b",
+    "System prompt: a versioned rules file in prompts/ (summary_v2.md, qa_v1.md, term_chat_v1.md, term_paraphrase_v1.md, session_debrief_v2.md). It states the grounding rules, banned words, required sections and the exact JSON shape to return."
+   ],
+   [
+    "b",
+    "User prompt: a JSON block built by our code, never raw database rows. Compare: FactPack (schemas/llm.py) with value ids v1, v2 and deterministic insights. Q&A: an evidence pack of {id e1, page, section, quote}. Tutor: a knowledge pack of approved terms and computed numbers. Debrief: SessionFactPack from the ledger."
+   ],
+   [
+    "b",
+    "Personal data in user messages is masked before building the pack."
+   ],
+   [
+    "h",
+    "4. Structured output"
+   ],
+   [
+    "b",
+    "JSON mode is requested from the API (Groq json_object, Gemini application/json). For Groq and Gemini in M2 and M3 this guarantees valid JSON, not a fixed schema."
+   ],
+   [
+    "b",
+    "The schema is enforced after the call: the reply is parsed into a Pydantic model (for example LlmSummaryPayload in summary_service.py lines 185, 212, 242). A bad shape fails and counts as a failed attempt."
+   ],
+   [
+    "b",
+    "Tutor replies that arrive in a different shape are normalised into standard blocks (chatbot_service._normalize_llm_payload, line 639) before validation."
+   ],
+   [
+    "b",
+    "Module 1 extraction is the strict case: gemini_service.py sends a response_schema, temperature 0.0 and the closed relation list, so the API itself constrains the output."
+   ],
+   [
+    "h",
+    "5. Checks after the call"
+   ],
+   [
+    "t",
+    [
+     [
+      "Feature",
+      "Validator"
+     ],
+     [
+      "Compare summary",
+      "summary_validator.validate_summary: numbers must cite value ids and match the pack; banned advice words absent"
+     ],
+     [
+      "Filing Q&A",
+      "m2_rag/validator.validate_qa_output: citations must map to retrieved evidence ids"
+     ],
+     [
+      "Tutor and paraphrase",
+      "chat_validator.py and TermParaphraseValidator: numbers and banned phrases"
+     ],
+     [
+      "Debrief",
+      "DebriefValidator: six checks"
+     ]
+    ]
+   ],
+   [
+    "p",
+    "Failure path: one retry with the failed checks appended, then the other provider, then a deterministic template. A model sentence reaches the user only if it passes."
+   ],
+   [
+    "h",
+    "6. Honest points"
+   ],
+   [
+    "b",
+    "Prompt wording is not what keeps answers safe; the post-call validators and the template fallback are. Say this if asked 'what if the model ignores the prompt?'."
+   ],
+   [
+    "b",
+    "Temperature is 0.1 for M2 and M3 (0.0 for M1), so answers are near-deterministic but not guaranteed identical. Identical tutor and summary requests are cached."
+   ],
+   [
+    "b",
+    "Live-model accuracy, faithfulness and latency have not been measured with real keys; tests use mock clients."
+   ]
+  ]
+ },
+ {
+  "id": "Q12",
+  "date": "2026-12-02",
+  "title": "Exact LLM flow, and where the 'JSON files' are (compare summary)",
+  "query": "Is the flow: JSON input with expected output format goes to Groq, then Gemini, then both outputs go to the validation parser? Where is the JSON file created for the input and for the output, and how does the output get displayed on the website?",
+  "blocks": [
+   [
+    "h",
+    "1. Correction to the flow"
+   ],
+   [
+    "p",
+    "Two points differ from the description. (a) Gemini is a fallback, not a second step that always runs. It is called only if Groq failed or its answer did not pass validation. (b) The validator checks one model's answer at a time; two outputs are never combined. The first answer that passes is the one used."
+   ],
+   [
+    "c",
+    "Fact pack (JSON built in memory) + prompt rules file\n        |\n        v\n   Groq call -> parse into LlmSummaryPayload -> validate_summary\n        | pass -> use it (source_path = groq)\n        | fail -> retry Groq once with the failed checks appended\n        |            pass -> use it     fail/exception -> next step\n        v\n   Gemini call -> parse -> validate_summary\n        | pass -> use it (source_path = gemini)\n        | fail or exception\n        v\n   Template summarizer (deterministic) -> source_path = template\n        |\n        v\n   SummaryResponseData (JSON over HTTP) -> CompareSummaryPanel.tsx"
+   ],
+   [
+    "p",
+    "Code: services/llm/summary_service.py, _execute_summary_pipeline, lines 176-275 (Step 1 Groq, Step 1b retry, Step 2 Gemini, Step 3 template)."
+   ],
+   [
+    "h",
+    "2. There are no JSON files; there are JSON payloads and schema classes"
+   ],
+   [
+    "p",
+    "Nothing is written to disk as a JSON file for a request. The JSON exists in memory and over HTTP. What does exist as files is the rules (Markdown) and the schema definitions (Python classes). Say it this way to the examiner."
+   ],
+   [
+    "t",
+    [
+     [
+      "Role",
+      "Where it is defined",
+      "What it is"
+     ],
+     [
+      "Input rules and expected output format",
+      "prompts/summary_v2.md (line 34 onward: 'Respond ONLY with a valid JSON object matching this exact schema')",
+      "Markdown file sent as the system prompt; contains the JSON shape the model must return"
+     ],
+     [
+      "Input data (the fact pack)",
+      "Built by build_fact_pack in services/llm/fact_pack.py; shape defined by class FactPack in app/schemas/llm.py (line 28)",
+      "JSON created in memory from the database values, with ids v1, v2 ... and insights. Sent as the user prompt text"
+     ],
+     [
+      "Output shape from the model",
+      "class LlmSummaryPayload in app/schemas/llm.py (line 72)",
+      "Fields: sections, beginner_summary, expert_summary, data_gaps, lead_sentence, simple_takeaways, suggested_questions. The model's JSON is parsed into this class"
+     ],
+     [
+      "Validation result",
+      "class SummaryCheckResult in app/schemas/llm.py (line 83)",
+      "schema_valid, all_value_ids_exist, numbers_match, comparative_claims_valid, banned_phrases_found, all_instruments_valid, length_within_limits, passed, errors"
+     ],
+     [
+      "Final response",
+      "class SummaryResponseData in app/schemas/llm.py (line 95)",
+      "The validated summary plus source_path (groq, gemini or template), model_id, prompt_version, as_of, disclaimer, ai_notice, check_results, value_refs. Returned inside the standard envelope by POST /v1/compare/summary"
+     ],
+     [
+      "Validator",
+      "services/llm/summary_validator.py (validate_summary)",
+      "Checks the parsed payload against the fact pack"
+     ],
+     [
+      "Provider calls",
+      "services/llm/groq_client.py and gemini_client.py",
+      "HTTP calls returning LlmCallResult with parsed_json"
+     ]
+    ]
+   ],
+   [
+    "h",
+    "3. How the result reaches the website"
+   ],
+   [
+    "b",
+    "Route: backend/app/api/v1/compare.py, POST /v1/compare/summary returns SummaryResponseData."
+   ],
+   [
+    "b",
+    "Frontend type: frontend/src/api/client.ts, getCompareSummary (line 423), interfaces LlmSummaryPayload (line 712) and SummaryResponseData (line 722)."
+   ],
+   [
+    "b",
+    "Page: Compare.tsx calls it (line 231) and passes the data to components/domain/CompareSummaryPanel.tsx, which renders lead_sentence, simple_takeaways, sections, beginner or expert bullets, data gaps and the AI notice. It uses source_path to show whether the text came from a model or the template."
+   ],
+   [
+    "b",
+    "value ids such as v3 in the text become clickable markers; value_refs (not sent to the model) supplies their source, period and evidence for the popover."
+   ],
+   [
+    "h",
+    "4. Same pattern in the other features"
+   ],
+   [
+    "t",
+    [
+     [
+      "Feature",
+      "Input pack and prompt",
+      "Output validated by"
+     ],
+     [
+      "Filing Q&A",
+      "Evidence pack in m2_rag/qa_service.py; prompts/qa_v1.md",
+      "m2_rag/validator.py, validate_qa_output"
+     ],
+     [
+      "Tutor chat",
+      "Knowledge pack in m3_learning/chatbot_service.py; prompts/term_chat_v1.md",
+      "chat_validator.py; fallback to _assemble_deterministic_template"
+     ],
+     [
+      "Term paraphrase",
+      "paraphrase_service.py; prompts/term_paraphrase_v1.md",
+      "TermParaphraseValidator"
+     ],
+     [
+      "Debrief",
+      "SessionFactPack from the ledger; prompts/session_debrief_v2.md",
+      "DebriefValidator (six checks)"
+     ]
+    ]
+   ],
+   [
+    "p",
+    "Groq first and Gemini on failure is confirmed in the compare summary, filing Q&A and tutor chat code. The term paraphrase calls Gemini only (paraphrase_service.py), and Module 1 extraction also uses Gemini alone with a strict response schema. I did not check the order for the debrief."
+   ]
+  ]
+ },
+ {
+  "id": "Q13",
+  "date": "2026-12-02",
+  "title": "Module 4 (Virtual Portfolio): full working and every term explained",
+  "query": "Explain the working of the entire M4 module and the terms in each section: what they mean, why we use them, and the significance, so we can answer the examiner.",
+  "blocks": [
+   [
+    "h",
+    "1. Purpose and the one idea to remember"
+   ],
+   [
+    "p",
+    "M4 lets a learner practise investing with virtual money and then learn from what they did. Nothing is real: no broker, no real orders, no advice. The single idea: every rupee movement is a balanced entry in an append-only ledger, and every number on screen (cash, holdings, return, risk, behaviour) is computed from that ledger, so it can be audited and reproduced."
+   ],
+   [
+    "h",
+    "2. How it works, start to end"
+   ],
+   [
+    "c",
+    "Create portfolio (starting cash, mode, benchmark)\n  -> look up a quote (dated, from real end-of-day bars)\n  -> Preview order (fee, cash after, weight before/after; nothing saved)\n  -> Execute order: lock rows, check cash/holdings, write order + ledger entries\n       + holding update + decision snapshot in ONE transaction\n  -> Analytics recomputed from the ledger (equity, return, risk, allocation)\n  -> Behaviour, Attribution, Decisions, Extras read the same ledger\n  -> Debrief: fact pack -> model (optional) -> validator -> or template"
+   ],
+   [
+    "t",
+    [
+     [
+      "Step",
+      "Where"
+     ],
+     [
+      "Portfolio, orders, execution",
+      "services/m4_portfolio/order_service.py (OrderExecutionEngine)"
+     ],
+     [
+      "Ledger and tables",
+      "models/portfolio.py (portfolio, order, ledger_entry, holding, order_decision_snapshot, session_debrief); append-only through ORM hooks and database triggers"
+     ],
+     [
+      "Quotes",
+      "quote_service.py: dated quote from real bars; stale if older than 5 days"
+     ],
+     [
+      "Analytics",
+      "analytics_service.py"
+     ],
+     [
+      "Behaviour",
+      "behaviour_service.py (1196 lines)"
+     ],
+     [
+      "Attribution and baselines",
+      "attribution_service.py"
+     ],
+     [
+      "Replay clock",
+      "simulation_clock.py (get_view_date), scenario_service.py, YAML scenarios in data/scenarios/"
+     ],
+     [
+      "Extras",
+      "goals_service.py, stress_service.py, report_service.py"
+     ],
+     [
+      "Debrief",
+      "debrief_service.py"
+     ],
+     [
+      "Frontend",
+      "pages/Portfolio.tsx, PortfolioPage.tsx, components/portfolio/ (HoldingsTable, OrdersTable, OrderTicketModal, AnalyticsTab, BehaviourTab, AttributionTab, DecisionsTab, DebriefPanel, ExtrasTab)"
+     ]
+    ]
+   ],
+   [
+    "h",
+    "3. Setup and order terms"
+   ],
+   [
+    "t",
+    [
+     [
+      "Term",
+      "Meaning and why it is used"
+     ],
+     [
+      "Virtual / practice money",
+      "Pretend capital (default Rs 10,00,000). Lets a beginner make mistakes safely. The platform is educational, not a broker."
+     ],
+     [
+      "Mode: LIVE_PRACTICE vs REPLAY",
+      "Live practice uses the latest stored prices. Replay lets a learner go back to a past date and trade day by day without seeing the future. get_view_date supplies the 'today' of the simulation."
+     ],
+     [
+      "Scenario",
+      "A named historical period loaded from YAML (data/scenarios) for replay, with its notes hidden until revealed so hindsight does not leak."
+     ],
+     [
+      "Quote / dated quote",
+      "The price used for a trade or valuation on a given date, from real end-of-day bars. If the price is older than the threshold it is flagged stale."
+     ],
+     [
+      "Preview vs execute",
+      "Preview shows fee and resulting cash and weights without saving. Execute commits. This teaches 'check before you trade'."
+     ],
+     [
+      "Order side BUY / SELL",
+      "Buy adds shares and spends cash; sell removes shares and adds cash."
+     ],
+     [
+      "Fee",
+      "round(0.001 x quantity x price + 20, to 0.01): 0.1 percent of value plus a flat Rs 20 (settings SIMULATION_FEE_PCT and SIMULATION_FEE_FLAT). Makes transaction costs visible."
+     ],
+     [
+      "Cash never negative",
+      "A buy needs cash minus value minus fee to stay at or above zero. No leverage or short selling."
+     ],
+     [
+      "Row-locked execution",
+      "Rows are locked while an order runs so two orders cannot spend the same cash."
+     ],
+     [
+      "Double-entry, append-only ledger",
+      "Each trade writes balanced debit and credit entries that can never be edited or deleted. This is the audit trail and the reason every number can be recomputed."
+     ],
+     [
+      "Decimal",
+      "Exact decimal arithmetic for money, so there are no floating-point rupee errors."
+     ]
+    ]
+   ],
+   [
+    "h",
+    "4. Holdings and Analytics terms"
+   ],
+   [
+    "t",
+    [
+     [
+      "Term",
+      "Meaning, formula and significance"
+     ],
+     [
+      "Holding / quantity",
+      "Shares currently owned per stock, rebuilt from the ledger."
+     ],
+     [
+      "Average cost",
+      "Total cost of the shares held (purchases plus fees, reduced proportionally on sells) divided by quantity."
+     ],
+     [
+      "Market value",
+      "Quantity x latest close. If no price exists, book cost is used and a MISSING_PRICE warning is shown."
+     ],
+     [
+      "Unrealized P&L (and %)",
+      "Market value minus cost, a paper gain or loss not yet locked in by selling. Percent = P&L / cost x 100."
+     ],
+     [
+      "Realized P&L",
+      "Gain or loss locked in by a sale."
+     ],
+     [
+      "Total equity",
+      "Cash plus market value of holdings: the portfolio's total worth."
+     ],
+     [
+      "Total return (amount, %)",
+      "(Equity - starting cash) / starting cash x 100. The headline performance measure."
+     ],
+     [
+      "Allocation / weight %",
+      "Share of total equity in each stock and in cash. Rounded with the largest-remainder method so weights add to exactly 100.00."
+     ],
+     [
+      "Equity curve",
+      "Daily total equity over time; the chart of the journey."
+     ],
+     [
+      "Daily return",
+      "(Value today - value yesterday) / value yesterday."
+     ],
+     [
+      "Volatility (annualised)",
+      "Sample standard deviation of daily returns x square root of 252 (trading days in a year), in percent; shown only with at least 3 returns. Measures how bumpy the ride was. Not 'good' or 'bad'."
+     ],
+     [
+      "Peak (high-water mark)",
+      "Highest equity reached so far."
+     ],
+     [
+      "Drawdown and Max drawdown",
+      "Fall from the peak: (peak - equity) / peak x 100. Max drawdown is the worst such fall. It shows the pain a learner would have felt, which return alone hides."
+     ]
+    ]
+   ],
+   [
+    "h",
+    "5. Behaviour tab terms (behaviour_service.py)"
+   ],
+   [
+    "t",
+    [
+     [
+      "Term",
+      "Meaning and significance"
+     ],
+     [
+      "Max single position / Top 1 / Top 3 weight",
+      "Share of the portfolio in the largest stock, and in the three largest. Shows how concentrated the bets are."
+     ],
+     [
+      "HHI (Herfindahl-Hirschman Index)",
+      "Sum of squared weights across all assets including cash (weights as fractions). 1.0 means everything in one asset; lower means more spread. A standard single-number concentration measure; here it is descriptive only."
+     ],
+     [
+      "Days above 50 percent in one stock",
+      "How many days a single stock was more than half the portfolio."
+     ],
+     [
+      "Cash drag",
+      "Average share of the portfolio sitting in cash. High cash means money not invested, which can lower return in rising markets and cushion falls."
+     ],
+     [
+      "Turnover",
+      "Total traded value / average equity. How actively the learner traded."
+     ],
+     [
+      "Total traded count and value",
+      "Number of trades and total rupees traded."
+     ],
+     [
+      "Fees and fee drag",
+      "Total fees and fees as a percent of starting capital. Shows that frequent trading costs money."
+     ],
+     [
+      "Holding period (average, median)",
+      "Days between buying and selling, matched first-in first-out (FIFO) on closed trades."
+     ],
+     [
+      "Win rate",
+      "Closed trades with a profit / closed trades x 100. Descriptive, not a skill score."
+     ],
+     [
+      "Average winning and losing trade, largest contribution",
+      "Size of typical gains and losses and which stock contributed most."
+     ],
+     [
+      "Best and worst single day",
+      "Largest daily gain and loss in portfolio return."
+     ],
+     [
+      "Benchmark return and excess return",
+      "Return of a market index (default Nifty 50) over the same period, and portfolio return minus it. Gives a yardstick."
+     ]
+    ]
+   ],
+   [
+    "h",
+    "6. Attribution tab terms (attribution_service.py)"
+   ],
+   [
+    "t",
+    [
+     [
+      "Term",
+      "Meaning and significance"
+     ],
+     [
+      "Return attribution",
+      "Explains where the return difference versus the benchmark came from instead of just stating it."
+     ],
+     [
+      "Market part",
+      "Beta x benchmark return: the move you would expect simply from the market going up or down."
+     ],
+     [
+      "Beta",
+      "How strongly a stock or portfolio moves with the index, from sample covariance / variance over about 250 trading days. Needs enough history (portfolio beta needs 200 active days), otherwise it is shown as unavailable."
+     ],
+     [
+      "Cash impact",
+      "Effect of holding cash instead of being invested."
+     ],
+     [
+      "Fee component",
+      "Return lost to fees."
+     ],
+     [
+      "Stock choices and timing",
+      "Whatever remains after market, cash and fees: the effect of which stocks and when."
+     ],
+     [
+      "Baselines",
+      "Reference lines to compare against: Nifty buy-and-hold (starting equity x index price ratio) and 'first buys untouched' (what the portfolio would be worth if the learner had made their first purchases and then done nothing). They show whether later trading helped or hurt."
+     ]
+    ]
+   ],
+   [
+    "h",
+    "7. Decisions tab terms (order_decision_snapshot)"
+   ],
+   [
+    "t",
+    [
+     [
+      "Term",
+      "Meaning and significance"
+     ],
+     [
+      "Decision journal",
+      "When ordering, the learner records reasons, a planned holding period and an optional private note. Stored with price at order, weight before and after, and cash before and after."
+     ],
+     [
+      "Why it matters",
+      "Reflection is the learning goal: later the learner can compare intention with outcome. Private notes are owner-only and PII-sanitised before any model use."
+     ]
+    ]
+   ],
+   [
+    "h",
+    "8. Extras tab terms"
+   ],
+   [
+    "t",
+    [
+     [
+      "Term",
+      "Meaning and significance"
+     ],
+     [
+      "Practice goals",
+      "Factual checklists, not advice: at least 3 sectors held; no stock above 25 percent; at least 10 percent in cash; total fees at most 0.5 percent of starting capital. They teach diversification, concentration, liquidity and cost discipline with thresholds that are teaching rules, not recommendations."
+     ],
+     [
+      "Diversification",
+      "Spreading money across different stocks and sectors so one failure matters less."
+     ],
+     [
+      "Hindsight stress test",
+      "Applies today's weights to three past periods (March 2020 pandemic shock, 2021-22 rate-hike correction, June 2024 election volatility) and compares with the benchmark's move. It shows how the current mix would have behaved; it is labelled hindsight, not a forecast."
+     ],
+     [
+      "Report",
+      "A printable summary of the session (report_service.py)."
+     ]
+    ]
+   ],
+   [
+    "h",
+    "9. Debrief (guarded generation)"
+   ],
+   [
+    "p",
+    "After a session the learner can request a debrief: a short narrative of what happened. Facts come from the ledger into a SessionFactPack; a model may write it (per-user rate limit); DebriefValidator checks six things (required sections, length limits, banned phrases, glossary term ids on a whitelist, citation and numeric reconciliation, polarity of comparison words); on any failure a deterministic template debrief is used. It is stored in session_debrief with its source, and the 'What was sent' drawer shows the payload. The AI notice reads 'AI-generated from the data shown; may contain errors'."
+   ],
+   [
+    "h",
+    "10. Why these terms and the answers to likely questions"
+   ],
+   [
+    "b",
+    "Why a ledger: auditability. Any number can be recomputed from entries that cannot be edited, which makes the platform trustworthy and testable."
+   ],
+   [
+    "b",
+    "Why risk and behaviour metrics, not only return: return alone rewards luck. Volatility, drawdown, concentration, turnover and fees show how the result was reached, which is what a beginner needs to learn."
+   ],
+   [
+    "b",
+    "Why attribution and baselines: to separate market effect from the learner's own choices and to test 'would doing nothing have been better?'."
+   ],
+   [
+    "b",
+    "Are the thresholds (25 percent, 10 percent, 0.5 percent) evidence-based? They are teaching rules chosen for the simulator; present them as such, not as research findings."
+   ],
+   [
+    "b",
+    "Is it a trading platform? No: virtual money only, one fee rule, end-of-day prices, no advice or recommendations."
+   ],
+   [
+    "h",
+    "11. Honest limits"
+   ],
+   [
+    "b",
+    "Replay clock gaps: some analytics, behaviour and order dates do not all use get_view_date."
+   ],
+   [
+    "b",
+    "Debriefs were exercised through mock model clients only; live-model quality and latency are not measured. 20 of 20 template debriefs pass the validator and an injected invented figure is rejected."
+   ],
+   [
+    "b",
+    "I read the code paths for the formulas above; I did not run the portfolio screens in this session. The goals list shown is the four checks found in goals_service.py; there may be more."
+   ]
+  ]
+ },
+ {
+  "id": "Q14",
+  "date": "2026-12-02",
+  "title": "Portfolio Analytics dashboard (volatility, drawdown, allocation, equity curve): how to present it",
+  "query": "Explain this entire dashboard (Annualized Volatility 42.49%, Maximum Drawdown 0.15%, Asset Allocation, Equity Valuation Curve, Where your money is) so I can present it to the examiner.",
+  "blocks": [
+   [
+    "h",
+    "1. What the screen is"
+   ],
+   [
+    "p",
+    "The lower half of the Analytics tab of Module 4 (Virtual Portfolio). The cards above it (equity, return, cash) are cut off in the screenshot. Everything here is computed from the ledger and stored end-of-day prices by services/m4_portfolio/analytics_service.py; nothing comes from a model. The (?) icons open a plain-language explanation of each measure."
+   ],
+   [
+    "h",
+    "2. Card by card"
+   ],
+   [
+    "t",
+    [
+     [
+      "Item",
+      "What it says and how it is computed"
+     ],
+     [
+      "Annualized Volatility 42.49%",
+      "How bumpy the portfolio value has been. Take the portfolio's period-to-period returns, compute the sample standard deviation, multiply by the square root of 252 (trading days in a year). Needs at least 3 returns. It is a spread measure, not a verdict. (analytics_service.py, _build_equity_curve_and_risk)"
+     ],
+     [
+      "Maximum Drawdown 0.15%",
+      "The largest fall from a peak value to a later low: (peak - value) / peak x 100, maximum over the series. 0.15% means the portfolio never fell more than 0.15% below its best value so far."
+     ],
+     [
+      "Asset Allocation: Rs 3,71,062 in equities, Rs 6,84,423 unallocated cash",
+      "Market value of the shares held and cash not invested. Together Rs 10,55,485 total equity. Against the default starting cash of Rs 10,00,000 that is about +5.5 percent (checked: 3,71,062 + 6,84,423)."
+     ],
+     [
+      "Equity Valuation Curve",
+      "Total equity (green) and the cash reserve (dashed) over time, in rupees lakh. The dashed line falls from about 9.8 to 6.8 lakh as money moves into shares, while total equity stays near 10 to 10.6 lakh, so the fall in cash is a switch from cash to shares, not a loss. 'Table View' shows the exact values. 'M4.3 deterministic series' means it is rebuilt from the ledger the same way every time."
+     ],
+     [
+      "Where your money is (donut)",
+      "Share of total equity by sector group plus cash. Autos and EV (Ather Energy) 18.5 percent, Oil, gas and coal (Reliance) 13.0 percent, NBFCs and other financials (Bajaj Housing Finance, Groww) 3.7 percent, cash 64.8 percent. The percentages add to 100 because weights are rounded with the largest-remainder method. Check: 6,84,423 / 10,55,485 = 64.8 percent."
+     ]
+    ]
+   ],
+   [
+    "h",
+    "3. Why these measures"
+   ],
+   [
+    "b",
+    "Return alone rewards luck. Volatility and drawdown show how rough the path was; allocation shows concentration and idle cash. These support the learning goal: understand how a result was reached, not just what it was."
+   ],
+   [
+    "b",
+    "Sector grouping in the donut lets a beginner see diversification at a glance (three sector groups here, 64.8 percent in cash)."
+   ],
+   [
+    "h",
+    "4. Points an examiner may challenge (prepare these)"
+   ],
+   [
+    "b",
+    "Volatility 42.49% next to a drawdown of only 0.15% looks inconsistent. Likely cause: the equity curve has only five points here (2026-01-12, 05-11, 10-21, 12-01, 12-02). The code builds the series from the dates of trades and of stored price bars for the traded shares, so with few dates the 'daily' returns are really returns between widely spaced dates, and they are still scaled by the square root of 252. The standard deviation of four such returns is a weak estimate. State it plainly: the figure is arithmetically correct for the series we have, but with this few observations it should be read as indicative, not as a reliable annual volatility."
+   ],
+   [
+    "b",
+    "The card text says 'across 252 trading days'. 252 is the scaling constant for annualising, not the number of observations used."
+   ],
+   [
+    "b",
+    "The chart's horizontal axis spaces the five dates evenly although the gaps between them are very different (about 4 months, 5 months, 6 weeks, 1 day). It is a category axis, not a time axis. Use Table View for exact dates."
+   ],
+   [
+    "b",
+    "I could not confirm from the screenshot whether this portfolio is live practice, replay or seeded demo data. Say which it is before presenting."
+   ],
+   [
+    "b",
+    "Possible improvements (not done): show a 'low data' warning when there are fewer than about 20 observations, compute volatility only on consecutive trading days, and use a true time axis."
+   ],
+   [
+    "h",
+    "5. Suggested 60-second explanation"
+   ],
+   [
+    "p",
+    "This is the Analytics view of our virtual portfolio. The portfolio holds Rs 3.7 lakh in shares and Rs 6.8 lakh in cash, about Rs 10.55 lakh in total, so a gain of roughly 5.5 percent on the Rs 10 lakh start. The curve shows total equity staying around 10 to 10.6 lakh while cash falls, because money moved from cash into shares. The donut shows where the money is: 18.5 percent in Autos and EV, 13 percent in Oil and gas, 3.7 percent in financials and 64.8 percent still in cash. Maximum drawdown is the largest fall from a peak, here 0.15 percent. Volatility is the spread of returns scaled to a year; here it is high at 42 percent, but we want to be transparent that this portfolio has only a handful of data points, so it is indicative. All of this is computed from the ledger, with no AI involved."
+   ]
+  ]
+ },
+ {
+  "id": "Q15",
+  "date": "2026-12-02",
+  "title": "Portfolio Behaviour tab: concentration, trading friction, benchmark, holding periods",
+  "query": "Explain this entire dashboard (Portfolio Concentration, Trading Activity and Friction, Benchmark Comparison, Holding Periods) so I can present it to the examiner.",
+  "blocks": [
+   [
+    "h",
+    "1. What the screen is"
+   ],
+   [
+    "p",
+    "The Behaviour tab of Module 4, from services/m4_portfolio/behaviour_service.py and components/portfolio/BehaviourTab.tsx. It describes HOW the learner invested, not whether they are skilled. Four panels, each with an Explain button that opens a plain-language explanation. Everything is computed from the ledger and stored prices; no AI is used."
+   ],
+   [
+    "h",
+    "2. Portfolio Concentration"
+   ],
+   [
+    "t",
+    [
+     [
+      "Card",
+      "Meaning and how computed"
+     ],
+     [
+      "Max Single Stock Weight 18.52%",
+      "Largest holding as a share of total portfolio value at the period close."
+     ],
+     [
+      "Top 1 / Top 3 Weight 18.5% / 33.6%",
+      "Share in the largest stock, and in the three largest together. So the three biggest positions are one third of the portfolio."
+     ],
+     [
+      "Herfindahl Index (HHI) 0.4723",
+      "Sum of the squared weights of every asset, with cash counted as an asset (weights as fractions). 1.0 = everything in one asset; near 0 = spread widely. The screen shows 'High concentration' when HHI is above 0.25 (fixed threshold in BehaviourTab.tsx line 83)."
+     ],
+     [
+      "Average Cash Drag 81.29%",
+      "Average share of the portfolio sitting in cash across the period. Cash is safe but earns nothing in this simulator, so a large cash share drags returns in a rising market and cushions them in a falling one."
+     ]
+    ]
+   ],
+   [
+    "h",
+    "3. Trading Activity and Friction"
+   ],
+   [
+    "t",
+    [
+     [
+      "Card",
+      "Meaning and check"
+     ],
+     [
+      "Total Traded Volume Rs 3,15,162 across 5 executed orders",
+      "Sum of the value of all filled orders."
+     ],
+     [
+      "Portfolio Turnover 0.3081x",
+      "Traded value / average equity. About 31 percent of the portfolio value was traded over the period, a low-activity pattern."
+     ],
+     [
+      "Simulation Fees Rs 415.17",
+      "Fee rule: 0.10 percent of each trade plus Rs 20 flat. Check: 0.001 x 3,15,162 = 315.16, plus 5 x 20 = 100, gives about 415.16 (the screen's 415.17 is per-order rounding)."
+     ],
+     [
+      "Fee Drag on Capital 0.04%",
+      "Total fees / starting capital: 415.17 / 10,00,000 = 0.0415 percent."
+     ]
+    ]
+   ],
+   [
+    "p",
+    "Why 'friction': trading costs are a drag that quietly lowers returns; frequent trading would make this number grow. The grey note on screen says exactly that."
+   ],
+   [
+    "h",
+    "4. Benchmark Comparison"
+   ],
+   [
+    "t",
+    [
+     [
+      "Card",
+      "Meaning"
+     ],
+     [
+      "Portfolio Return 5.55%",
+      "Change in total equity (including cash) versus starting cash."
+     ],
+     [
+      "Nifty 50 Return 0.40%",
+      "Return of an unmanaged buy-and-hold position in the Nifty 50 over the identical timeline window."
+     ],
+     [
+      "Excess Return (Alpha) +5.15%",
+      "Portfolio return minus Nifty return (5.55 - 0.40 = 5.15). A yardstick that answers 'would simply holding the index have done better?'."
+     ]
+    ]
+   ],
+   [
+    "h",
+    "5. Holding Periods (FIFO lots)"
+   ],
+   [
+    "b",
+    "FIFO = first in, first out: when shares are sold, the oldest purchase lot is considered sold first. Average and median closed holding period are shown as '-' because no position has been sold yet (no closed trades), so they are unavailable rather than zero."
+   ],
+   [
+    "b",
+    "Active Open Lots (5): each currently held lot with its age, for example GROWW 324 days old and BAJAJHFL 205 days old. Age is measured to the portfolio's view date, which means these orders carry past quote dates (replay or backdated practice)."
+   ],
+   [
+    "h",
+    "6. Points an examiner may challenge (prepare these)"
+   ],
+   [
+    "b",
+    "'High concentration' (HHI 0.47) is mostly caused by cash. Cash counts as an asset in the HHI, and 64.8 percent of the portfolio is cash, so cash alone contributes about 0.42 of the 0.47. The share held in shares is only about 35 percent and the largest stock is 18.5 percent, which is not extreme. Say: the index measures how concentrated the whole portfolio is, including cash; for equity-only concentration look at Max Single Stock and Top 3. This is a known limitation of the label and a possible improvement (compute HHI on equity holdings only, or show both)."
+   ],
+   [
+    "b",
+    "'Alpha' is used loosely. In finance, alpha usually means return beyond what a stock's market risk (beta) explains. Here it is the simple difference between portfolio return and Nifty return. Call it 'excess return over Nifty' when speaking; the Attribution tab is where market effect, cash and stock choices are separated."
+   ],
+   [
+    "b",
+    "The comparison is not risk adjusted and the portfolio holds 65 percent cash, so a gain of 5.55 percent on the total means the shares themselves rose much more. One short window and one portfolio say nothing about skill."
+   ],
+   [
+    "b",
+    "Thresholds such as 0.25 for HHI are teaching conventions, not research findings."
+   ],
+   [
+    "b",
+    "No closed trades means win rate and holding-period averages are unavailable; the screen shows '-' with a reason, which is deliberate: unavailable is shown, not invented."
+   ],
+   [
+    "h",
+    "7. Suggested 60-second explanation"
+   ],
+   [
+    "p",
+    "This is the Behaviour view. It describes how I invested, without judging. Concentration: my largest stock is 18.5 percent and the top three are 33.6 percent. The Herfindahl index is 0.47, which the page labels high, but that is mostly because 65 percent of the portfolio is cash and the index counts cash as an asset. Trading: five orders worth about 3.15 lakh, a turnover of 0.31 times, and fees of Rs 415 or 0.04 percent of capital, so trading costs were small. Benchmark: the portfolio returned 5.55 percent against 0.40 percent for simply holding the Nifty, an excess of 5.15 points over the same window. Holding periods: nothing has been sold yet, so there are no closed-trade averages; the five open lots are between about 200 and 324 days old. Everything is computed from the ledger, with no AI."
+   ]
+  ]
+ },
+ {
+  "id": "Q16",
+  "date": "2026-12-02",
+  "title": "Portfolio Attribution tab: explanation and examiner challenges",
+  "query": "Explain this entire dashboard (Portfolio Attribution tab) so I can present it in front of the examiner.",
+  "blocks": [
+   [
+    "h",
+    "What the tab answers"
+   ],
+   [
+    "p",
+    "Attribution answers: where did my return come from? Analytics shows how much you made; Attribution splits that number into causes: which stocks, how much was just the market, what fees cost, and what was your own stock picking."
+   ],
+   [
+    "h",
+    "Top cards"
+   ],
+   [
+    "t",
+    [
+     [
+      "Card",
+      "Meaning"
+     ],
+     [
+      "Total Portfolio Return +5.55%",
+      "(end equity - start equity) / start equity over the window."
+     ],
+     [
+      "Trading Friction -0.04%",
+      "Total fees (0.1% + Rs 20 per order) divided by starting capital."
+     ],
+     [
+      "Active Stock Contributions: 4 Holdings",
+      "Count of holdings, with the sub-line 'Sum of stock contributions 5.59 pts'."
+     ]
+    ]
+   ],
+   [
+    "h",
+    "Contribution by Holding"
+   ],
+   [
+    "p",
+    "Daily contribution = start-of-day weight x that stock's daily return (attribution_service.py, lines 264-286). The daily values are summed over the window. Avg weight is the time-weighted average weight over the whole window; stock return is first-price to last-price. Rows are sorted by absolute contribution, and each has a plain-English sentence such as 'Ather Energy added 5.0 points of your 5.5 percent return'."
+   ],
+   [
+    "h",
+    "Likely examiner challenges (verified in code)"
+   ],
+   [
+    "b",
+    "Rows sum to 5.50 but the card says 5.59. In AttributionTab.tsx the card's figure is computed as totalReturn + feeDrag (5.55 + 0.04), a back-solved number, not the real sum of the rows. The backend's true figure is sum_contributions_pct (attribution_service.py line 318-324), and the gap to the headline is exposed as reconciliation_diff_pct (line 377). So the honest statement is: the stock rows explain 5.50 points, fees take 0.04, leaving about 0.09 points unexplained (rounding of daily weights and returns, and intraday trade timing, since a stock bought during a day earns from that day's close only). Do not claim it reconciles to exactly zero."
+   ],
+   [
+    "b",
+    "Average weight x stock return does not equal the contribution (2.3% x 35.1% is about 0.8, not 5.00). Avg weight is averaged over all days in the window including days before purchase (weight 0), whereas the contribution accumulates only on days the stock was held and weighted at its start-of-day value. Also, contributions are summed daily, not computed from average weight."
+   ],
+   [
+    "b",
+    "Reliance shows 0.0% and +0.00 pts although it appears large in the allocation donut. Its weight is counted from the start of the day, so a stock bought at the end of the window has no earning day yet. It is a real position with no return period."
+   ],
+   [
+    "h",
+    "60-second script"
+   ],
+   [
+    "p",
+    "This tab explains why the portfolio made 5.55 percent. For each stock we multiply its weight at the start of each day by that day's return and add up the days. Ather Energy contributed 5.0 points by itself, Groww 0.6, Bajaj Housing Finance lost 0.1, and Reliance was bought too recently to contribute. Trading fees cost 0.04 points. The stock rows and fees account for almost all of the return; the small leftover is shown openly as a reconciliation residual rather than hidden. Below, the same return is split into the market part (beta x Nifty return), cash impact, fees and stock selection, and compared against simple baselines such as buy-and-hold Nifty."
+   ],
+   [
+    "h",
+    "Suggested fix (offered, not applied)"
+   ],
+   [
+    "p",
+    "Show the real sum of contributions from the backend in the card instead of totalReturn + feeDrag, so the card agrees with the rows."
+   ]
+  ]
+ },
+ {
+  "id": "Q17",
+  "date": "2026-12-02",
+  "title": "Attribution: Move vs Market, Portfolio vs Nifty 50, Performance Baselines",
+  "query": "Explain this dashboard (Move Versus Market, Portfolio Versus Nifty 50, Performance Baselines) and why Move Versus Market shows nothing for the whole portfolio but works for a single stock.",
+  "blocks": [
+   [
+    "h",
+    "Why Move Versus Market is blank for Total Portfolio"
+   ],
+   [
+    "p",
+    "In attribution_service.py, _calculate_beta() for the portfolio branch checks only that 200 trading days exist since the first trade, then ends with an unconditional 'return None, ..., False, Portfolio beta requires 200 active trading days (found N)'. The portfolio daily-return series is never built (the code comment says 'Fallback to unavailable'). So portfolio beta is always unavailable, even at 217 days, and the message 'requires 200 (found 217)' is misleading because 217 is already above 200. Single stocks work because their branch really fetches the stock's own price bars and computes covariance/variance against Nifty. This is a known gap, not a data problem."
+   ],
+   [
+    "h",
+    "Move Versus Market"
+   ],
+   [
+    "p",
+    "Beta = sample covariance(stock, Nifty daily returns) / variance(Nifty) over the trailing 250 days, needing at least 200 paired days. Market-explained move = beta x Nifty return over the window; stock-own residual = the stock's return minus that. Beta is an estimate of past co-movement, not a cause."
+   ],
+   [
+    "h",
+    "Portfolio Versus Nifty 50"
+   ],
+   [
+    "t",
+    [
+     [
+      "Item",
+      "Value and meaning"
+     ],
+     [
+      "Difference 5.15 pts",
+      "Portfolio 5.55% minus Nifty 0.40%."
+     ],
+     [
+      "Cash allocation effect -0.38",
+      "-(average cash weight) x Nifty return. Cash was about 95% of equity on average, so holding cash cost about 0.38 points while the market rose (Cash Drag). It would be a cushion in a falling market."
+     ],
+     [
+      "Trading friction -0.04",
+      "Fees / starting capital."
+     ],
+     [
+      "Stock choices & timing +5.57",
+      "The remainder: 5.15 + 0.38 + 0.04. It is a residual, so it also absorbs any rounding."
+     ]
+    ]
+   ],
+   [
+    "p",
+    "The sentence says 5.2 and 0.0 points because it rounds to one decimal place."
+   ],
+   [
+    "h",
+    "Performance Baselines"
+   ],
+   [
+    "p",
+    "Four lines: Actual Portfolio; Nifty 50 Buy & Hold (all starting cash put into Nifty); First Buys Left Alone (replay of only the first purchases, with no later trades); Cash Only (flat). The banner 'later trades added 4.9 points' = actual return minus first-buys-untouched return, isolating the value of later trading. The lines look flat and bunched because the y-axis starts at 0 and the portfolio held mostly cash until late October; the portfolio only separates from the others near the end."
+   ],
+   [
+    "h",
+    "Likely challenges"
+   ],
+   [
+    "b",
+    "Why blank for the portfolio? Honest answer: portfolio-level beta is not yet implemented; it needs the portfolio daily-return series. Single stocks are computed."
+   ],
+   [
+    "b",
+    "Is 5.57 'skill'? No. It is a residual with only about 5 weeks of mostly small positions and a dominant Ather Energy move; it is not evidence of skill."
+   ]
+  ]
+ },
+ {
+  "id": "Q18",
+  "date": "2026-12-02",
+  "title": "Quick glossary of every term shown in the Virtual Portfolio",
+  "query": "List and define the terms shown in all sections of the virtual portfolio, with their significance and why they are there, briefly.",
+  "blocks": [
+   [
+    "h",
+    "Header and order ticket"
+   ],
+   [
+    "t",
+    [
+     [
+      "Term",
+      "Meaning and why it is there"
+     ],
+     [
+      "Total Equity",
+      "Cash + market value of holdings. The single number for 'how much is the account worth'."
+     ],
+     [
+      "Available Cash",
+      "Uninvested money; a buy cannot exceed it (cash never goes negative)."
+     ],
+     [
+      "Return (Amount)",
+      "Today's equity / starting value - 1. Shows overall gain or loss."
+     ],
+     [
+      "Ledger JSON / Session JSON",
+      "Downloads of the double-entry ledger and the fact pack sent to the AI. Show auditability and zero personal data."
+     ],
+     [
+      "BUY / SELL",
+      "Deploy cash into a stock or liquidate shares. Short selling is not allowed."
+     ],
+     [
+      "Closing Price Quote / Quote Date",
+      "Orders fill at that day's closing price, not a live price. Simple, fair and repeatable."
+     ],
+     [
+      "Gross value / Net Cash Impact",
+      "Shares x price, then minus the fee (0.1% + Rs 20) on a buy, or plus proceeds minus fee on a sell."
+     ],
+     [
+      "Idempotency Key",
+      "A unique order ID so a double-click or retry cannot place the same order twice."
+     ],
+     [
+      "Pre-Execution Preview",
+      "Shows projected cash and holdings before you confirm, so no surprises."
+     ]
+    ]
+   ],
+   [
+    "h",
+    "Holdings & Orders"
+   ],
+   [
+    "t",
+    [
+     [
+      "Term",
+      "Meaning and why it is there"
+     ],
+     [
+      "Shares / Avg Cost",
+      "Quantity held and weighted-average buying price (total cost / shares). A sell removes cost proportionally."
+     ],
+     [
+      "Last Price / Market Value",
+      "Latest closing price and shares x last price."
+     ],
+     [
+      "Unrealized P/L",
+      "(Last price - avg cost) x shares: paper profit on shares still held."
+     ],
+     [
+      "Realized P/L",
+      "Profit locked in after selling; the cash is already in your balance."
+     ],
+     [
+      "Weight",
+      "Holding's market value / total equity (cash included). Shows how much of the account rides on one stock."
+     ],
+     [
+      "FILLED / REJECTED",
+      "Order outcome. Rejections (not enough cash, shares or a bad quote) are logged with a reason."
+     ],
+     [
+      "Order Execution Audit Log",
+      "Permanent list of every order, so any balance can be traced."
+     ]
+    ]
+   ],
+   [
+    "h",
+    "Decisions"
+   ],
+   [
+    "t",
+    [
+     [
+      "Term",
+      "Meaning and why it is there"
+     ],
+     [
+      "Decision Journal",
+      "Records your reasons, planned holding period and private note for each order. Teaches reflection."
+     ],
+     [
+      "Context Knowable at Order Time",
+      "Only data available on that day (point-in-time), which stops hindsight bias."
+     ],
+     [
+      "Portfolio Allocation Impact / Cash After Trade",
+      "Your weight in the stock and cash before and after the trade."
+     ],
+     [
+      "Private Note",
+      "Yours only; sent to the AI only if you opt in, anonymized."
+     ]
+    ]
+   ],
+   [
+    "h",
+    "Analytics"
+   ],
+   [
+    "t",
+    [
+     [
+      "Term",
+      "Meaning and why it is there"
+     ],
+     [
+      "Annualized Volatility",
+      "Sample standard deviation of daily returns x sqrt(252), needs at least 3 returns. Measures how bumpy the ride was; very noisy on few days."
+     ],
+     [
+      "Max Drawdown",
+      "Largest fall from an equity peak to a later low. Shows the worst loss experienced."
+     ],
+     [
+      "Equity Curve",
+      "Daily total equity over time."
+     ],
+     [
+      "Asset Allocation",
+      "Share of cash and each stock in the portfolio."
+     ],
+     [
+      "Best / Worst Day",
+      "Highest and lowest daily return."
+     ]
+    ]
+   ],
+   [
+    "h",
+    "Behaviour"
+   ],
+   [
+    "t",
+    [
+     [
+      "Term",
+      "Meaning and why it is there"
+     ],
+     [
+      "Concentration (HHI)",
+      "Sum of squared weights; 1 means everything in one asset. Our version includes cash, so it can look diversified or concentrated for the wrong reason."
+     ],
+     [
+      "Top Position Weight",
+      "Weight of the largest holding."
+     ],
+     [
+      "Turnover",
+      "Trading volume relative to equity. High turnover means more trading and more cost."
+     ],
+     [
+      "Trading Friction / Fee Drag",
+      "Total fees as a % of starting capital. Shows what trading costs."
+     ],
+     [
+      "Cash Drag",
+      "Return lost because cash sat idle while the market rose (a cushion if it fell). Average cash share is shown."
+     ],
+     [
+      "Benchmark Excess Return",
+      "Portfolio return minus Nifty 50 return over the same window. Labelled 'Alpha' in the UI, but it is only excess return, not true risk-adjusted alpha."
+     ],
+     [
+      "Holding Period",
+      "How long lots were held (FIFO lots). Sold lots give closed-trade averages."
+     ]
+    ]
+   ],
+   [
+    "h",
+    "Return tab (Attribution)"
+   ],
+   [
+    "t",
+    [
+     [
+      "Term",
+      "Meaning and why it is there"
+     ],
+     [
+      "Return Contribution",
+      "Start-of-day weight x daily return, summed over days. Which stock added how many points."
+     ],
+     [
+      "Time-weighted Avg Weight",
+      "Average weight over the window, including days before purchase."
+     ],
+     [
+      "Beta",
+      "Past sensitivity to Nifty (covariance / variance, 250 days, at least 200). An estimate, not a cause."
+     ],
+     [
+      "Market-explained / Stock-own Residual",
+      "Beta x Nifty return versus the rest."
+     ],
+     [
+      "Cash Allocation Effect",
+      "-(avg cash weight) x Nifty return."
+     ],
+     [
+      "Stock Choices & Timing",
+      "What is left after cash effect and fees; a residual, not proven skill."
+     ],
+     [
+      "Reconciliation",
+      "Check that parts add back to the headline return; any small residual is shown."
+     ],
+     [
+      "Performance Baselines",
+      "Actual vs Nifty buy-and-hold, first buys left alone, and cash only. Isolates the value of later trades."
+     ]
+    ]
+   ],
+   [
+    "h",
+    "Debrief"
+   ],
+   [
+    "t",
+    [
+     [
+      "Term",
+      "Meaning and why it is there"
+     ],
+     [
+      "Fact Pack",
+      "Compact set of numbers from your ledger, the only thing an AI can see."
+     ],
+     [
+      "Citation chip (v23)",
+      "ID linking a sentence to a fact-pack number; hover shows label and value."
+     ],
+     [
+      "Beginner / Expert, Simple / Detailed",
+      "Wording level and amount of detail."
+     ],
+     [
+      "Deterministic Template Engine",
+      "Rule-based text with no AI. Used as the fallback when validation fails or the AI is off."
+     ],
+     [
+      "Learning Points",
+      "Approved glossary concepts picked from your metrics, linking to the tutor."
+     ]
+    ]
+   ],
+   [
+    "h",
+    "Extras"
+   ],
+   [
+    "t",
+    [
+     [
+      "Term",
+      "Meaning and why it is there"
+     ],
+     [
+      "Hindsight Stress View",
+      "Replays a past market fall on your current mix. 'Looking back, not a forecast.'"
+     ],
+     [
+      "Relative cushion vs benchmark",
+      "How much better or worse your mix fared than Nifty in that window."
+     ],
+     [
+      "Practice Goals",
+      "Learning goals with criteria and status (Target Reached / In Progress / Not Met)."
+     ],
+     [
+      "Self-review report",
+      "Printable summary for a review."
+     ]
+    ]
+   ]
+  ]
+ }
+]

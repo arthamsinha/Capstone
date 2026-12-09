@@ -1,0 +1,219 @@
+date: 2026-12-01T21:06:59+05:30; commit: f55cabd1d6266b816127b07f0355ff808d45bfc7; cmd: GROQ_API_KEY= GEMINI_API_KEY= M3_LLM_PARAPHRASE_ENABLED=false PYTHONPATH=backend .venv/Scripts/python.exe -m pytest backend/tests -q -p no:cacheprovider --ignore=backend/tests/manual --continue-on-collection-errors -rfE; env: Windows 11, Python 3.12 venv, in-memory SQLite test databases
+........................................................................ [ 10%]
+...................................................FF....F.............. [ 21%]
+........................................................................ [ 32%]
+........................................................................ [ 43%]
+........................................................................ [ 54%]
+........................................................................ [ 65%]
+........................................................................ [ 76%]
+........................................................................ [ 87%]
+........................................................................ [ 98%]
+.......                                                                  [100%]
+=================================== ERRORS ====================================
+______ ERROR collecting tests/unit/test_import_annual_report_figures.py _______
+ImportError while importing test module 'C:\Users\artha\Downloads\Capstone\backend\tests\unit\test_import_annual_report_figures.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+.venv\Lib\site-packages\pymupdf\__init__.py:400: in <module>
+    from . import mupdf
+.venv\Lib\site-packages\pymupdf\mupdf.py:10: in <module>
+    from . import _mupdf
+E   ImportError: DLL load failed while importing _mupdf: An Application Control policy has blocked this file.
+
+During handling of the above exception, another exception occurred:
+..\..\AppData\Local\Programs\Python\Python312\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\unit\test_import_annual_report_figures.py:7: in <module>
+    import pymupdf
+.venv\Lib\site-packages\pymupdf\__init__.py:402: in <module>
+    import mupdf
+E   ModuleNotFoundError: No module named 'mupdf'
+================================== FAILURES ===================================
+_________________ test_template_summarizer_passes_all_checks __________________
+
+    def test_template_summarizer_passes_all_checks():
+        comp = sample_compare_response()
+        pack = build_fact_pack(comp, tier="BEGINNER")
+        summarizer = TemplateSummarizer()
+        payload = summarizer.generate(pack)
+    
+        check = validate_summary(payload, pack)
+>       assert check.passed
+E       assert False
+E        +  where False = SummaryCheckResult(schema_valid=True, all_value_ids_exist=True, numbers_match=False, comparative_claims_valid=True, ba... contains financial values but cites no value_ids: 'Premier Energies Limited had the lowest on P/E ratio at 28.5...'"]).passed
+
+backend\tests\api\test_m2_4_summary.py:268: AssertionError
+---------------------------- Captured stdout call -----------------------------
+{"timestamp": "2026-12-01T15:38:24.024800+00:00", "level": "INFO", "logger": "app.services.llm.summary_validator", "message": "Summary validation rejected output due to: [\"Bullet contains financial values but cites no value_ids: 'Premier Energies Limited had the lowest on P/E ratio at 28.5...'\"]", "request_id": "", "taskName": null}
+------------------------------ Captured log call ------------------------------
+INFO     app.services.llm.summary_validator:summary_validator.py:301 Summary validation rejected output due to: ["Bullet contains financial values but cites no value_ids: 'Premier Energies Limited had the lowest on P/E ratio at 28.5...'"]
+_____________________ test_fallback_chain_on_groq_failure _____________________
+
+    @pytest.mark.asyncio
+    async def test_fallback_chain_on_groq_failure():
+        comp = sample_compare_response()
+        failing_groq = MockFailingLlmClient()
+        failing_gemini = MockFailingLlmClient()
+        template_sum = TemplateSummarizer()
+    
+        svc = SummaryService(
+            primary_client=failing_groq,
+            fallback_client=failing_gemini,
+            template_summarizer=template_sum,
+        )
+    
+        res = await svc.generate_summary(comp, tier="BEGINNER")
+        assert res.source_path == "template"
+        assert res.generated_by == "deterministic_template"
+        assert "Educational information" in res.disclaimer
+>       assert res.check_results.passed
+E       assert False
+E        +  where False = SummaryCheckResult(schema_valid=True, all_value_ids_exist=True, numbers_match=False, comparative_claims_valid=True, ba... contains financial values but cites no value_ids: 'Premier Energies Limited had the lowest on P/E ratio at 28.5...'"]).passed
+E        +    where SummaryCheckResult(schema_valid=True, all_value_ids_exist=True, numbers_match=False, comparative_claims_valid=True, ba... contains financial values but cites no value_ids: 'Premier Energies Limited had the lowest on P/E ratio at 28.5...'"]) = SummaryResponseData(summary=LlmSummaryPayload(sections=[SummarySection(key='headline', title='Headline', bullets=[Summ...e': 'BSE/NSE Filing', 'provenance_class': 'FILING_VERIFIED', 'evidence_ids': [], 'quality_flags': [], 'reason': None}}).check_results
+
+backend\tests\api\test_m2_4_summary.py:296: AssertionError
+---------------------------- Captured stdout call -----------------------------
+{"timestamp": "2026-12-01T15:38:24.047403+00:00", "level": "WARNING", "logger": "app.services.llm.summary_service", "message": "Primary LLM (Groq) call failed: Groq 429 rate limit exceeded or connection refused", "request_id": "", "taskName": "Task-1095"}
+{"timestamp": "2026-12-01T15:38:24.047403+00:00", "level": "WARNING", "logger": "app.services.llm.summary_service", "message": "Fallback LLM (Gemini) call failed: Groq 429 rate limit exceeded or connection refused", "request_id": "", "taskName": "Task-1095"}
+{"timestamp": "2026-12-01T15:38:24.047403+00:00", "level": "INFO", "logger": "app.services.llm.summary_service", "message": "Executing template summarizer fallback. Reasons: Groq exception: Groq 429 rate limit exceeded or connection refused | Gemini exception: Groq 429 rate limit exceeded or connection refused", "request_id": "", "taskName": "Task-1095"}
+{"timestamp": "2026-12-01T15:38:24.051924+00:00", "level": "INFO", "logger": "app.services.llm.summary_validator", "message": "Summary validation rejected output due to: [\"Bullet contains financial values but cites no value_ids: 'Premier Energies Limited had the lowest on P/E ratio at 28.5...'\"]", "request_id": "", "taskName": "Task-1095"}
+------------------------------ Captured log call ------------------------------
+WARNING  app.services.llm.summary_service:summary_service.py:234 Primary LLM (Groq) call failed: Groq 429 rate limit exceeded or connection refused
+WARNING  app.services.llm.summary_service:summary_service.py:264 Fallback LLM (Gemini) call failed: Groq 429 rate limit exceeded or connection refused
+INFO     app.services.llm.summary_service:summary_service.py:268 Executing template summarizer fallback. Reasons: Groq exception: Groq 429 rate limit exceeded or connection refused | Gemini exception: Groq 429 rate limit exceeded or connection refused
+INFO     app.services.llm.summary_validator:summary_validator.py:301 Summary validation rejected output due to: ["Bullet contains financial values but cites no value_ids: 'Premier Energies Limited had the lowest on P/E ratio at 28.5...'"]
+_______________________ test_acceptance_2_numeric_query _______________________
+
+    def test_acceptance_2_numeric_query():
+        """Acceptance Check 2: Numeric question returns validated fact with period/basis and evidence."""
+        resp = client.post(
+            "/v1/chat/query",
+            json={"question": "What was the revenue of Waaree Energies in FY2024?"},
+        )
+        assert resp.status_code == 200
+        data = resp.json()
+        assert data["status"] == "ok"
+        res = data["data"]
+    
+        assert res["route"] == ChatRoute.NUMERIC.value
+        assert "11,398.33" in res["answer"]
+        assert "FY2024" in res["answer"]
+        assert len(res["citations"]) > 0
+>       assert res["citations"][0]["page_number"] == 84
+E       assert 36 == 84
+
+backend\tests\api\test_m2_5_chat.py:67: AssertionError
+---------------------------- Captured stdout call -----------------------------
+2026-12-01 21:08:24,522 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+{"timestamp": "2026-12-01T15:38:24.523097+00:00", "level": "INFO", "logger": "sqlalchemy.engine.Engine", "message": "BEGIN (implicit)", "request_id": "fb100cd2-b521-476c-aec9-efbb65830443", "taskName": "starlette.middleware.base.BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.coro", "asctime": "2026-12-01 21:08:24,522"}
+2026-12-01 21:08:24,523 INFO sqlalchemy.engine.Engine UPDATE rate_limits SET window_start=CASE WHEN (rate_limits.window_start < ?) THEN ? ELSE rate_limits.window_start END, count=CASE WHEN (rate_limits.window_start < ?) THEN ? ELSE rate_limits.count + ? END WHERE rate_limits."key" = ?
+{"timestamp": "2026-12-01T15:38:24.523097+00:00", "level": "INFO", "logger": "sqlalchemy.engine.Engine", "message": "UPDATE rate_limits SET window_start=CASE WHEN (rate_limits.window_start < ?) THEN ? ELSE rate_limits.window_start END, count=CASE WHEN (rate_limits.window_start < ?) THEN ? ELSE rate_limits.count + ? END WHERE rate_limits.\"key\" = ?", "request_id": "fb100cd2-b521-476c-aec9-efbb65830443", "taskName": "starlette.middleware.base.BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.coro", "asctime": "2026-12-01 21:08:24,523"}
+2026-12-01 21:08:24,524 INFO sqlalchemy.engine.Engine [cached since 0.3432s ago] ('2026-12-01 15:00:00.000000', '2026-12-01 15:00:00.000000', '2026-12-01 15:00:00.000000', 1, 1, 'ai:user:00000000-0000-4000-8000-00000000ad01')
+{"timestamp": "2026-12-01T15:38:24.524610+00:00", "level": "INFO", "logger": "sqlalchemy.engine.Engine", "message": "[cached since 0.3432s ago] ('2026-12-01 15:00:00.000000', '2026-12-01 15:00:00.000000', '2026-12-01 15:00:00.000000', 1, 1, 'ai:user:00000000-0000-4000-8000-00000000ad01')", "request_id": "fb100cd2-b521-476c-aec9-efbb65830443", "taskName": "starlette.middleware.base.BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.coro", "asctime": "2026-12-01 21:08:24,524"}
+2026-12-01 21:08:24,525 INFO sqlalchemy.engine.Engine COMMIT
+{"timestamp": "2026-12-01T15:38:24.525634+00:00", "level": "INFO", "logger": "sqlalchemy.engine.Engine", "message": "COMMIT", "request_id": "fb100cd2-b521-476c-aec9-efbb65830443", "taskName": "starlette.middleware.base.BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.coro", "asctime": "2026-12-01 21:08:24,525"}
+2026-12-01 21:08:24,532 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+{"timestamp": "2026-12-01T15:38:24.533216+00:00", "level": "INFO", "logger": "sqlalchemy.engine.Engine", "message": "BEGIN (implicit)", "request_id": "fb100cd2-b521-476c-aec9-efbb65830443", "taskName": "starlette.middleware.base.BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.coro", "asctime": "2026-12-01 21:08:24,532"}
+2026-12-01 21:08:24,533 INFO sqlalchemy.engine.Engine SELECT rate_limits.count 
+FROM rate_limits 
+WHERE rate_limits."key" = ?
+{"timestamp": "2026-12-01T15:38:24.533782+00:00", "level": "INFO", "logger": "sqlalchemy.engine.Engine", "message": "SELECT rate_limits.count \nFROM rate_limits \nWHERE rate_limits.\"key\" = ?", "request_id": "fb100cd2-b521-476c-aec9-efbb65830443", "taskName": "starlette.middleware.base.BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.coro", "asctime": "2026-12-01 21:08:24,533"}
+2026-12-01 21:08:24,533 INFO sqlalchemy.engine.Engine [cached since 0.3376s ago] ('ai:user:00000000-0000-4000-8000-00000000ad01',)
+{"timestamp": "2026-12-01T15:38:24.533782+00:00", "level": "INFO", "logger": "sqlalchemy.engine.Engine", "message": "[cached since 0.3376s ago] ('ai:user:00000000-0000-4000-8000-00000000ad01',)", "request_id": "fb100cd2-b521-476c-aec9-efbb65830443", "taskName": "starlette.middleware.base.BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.coro", "asctime": "2026-12-01 21:08:24,533"}
+2026-12-01 21:08:24,537 INFO sqlalchemy.engine.Engine UPDATE rate_limits SET window_start=CASE WHEN (rate_limits.window_start < ?) THEN ? ELSE rate_limits.window_start END, count=CASE WHEN (rate_limits.window_start < ?) THEN ? ELSE rate_limits.count + ? END WHERE rate_limits."key" = ?
+{"timestamp": "2026-12-01T15:38:24.537551+00:00", "level": "INFO", "logger": "sqlalchemy.engine.Engine", "message": "UPDATE rate_limits SET window_start=CASE WHEN (rate_limits.window_start < ?) THEN ? ELSE rate_limits.window_start END, count=CASE WHEN (rate_limits.window_start < ?) THEN ? ELSE rate_limits.count + ? END WHERE rate_limits.\"key\" = ?", "request_id": "fb100cd2-b521-476c-aec9-efbb65830443", "taskName": "starlette.middleware.base.BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.coro", "asctime": "2026-12-01 21:08:24,537"}
+2026-12-01 21:08:24,537 INFO sqlalchemy.engine.Engine [cached since 0.357s ago] ('2026-12-01 15:00:00.000000', '2026-12-01 15:00:00.000000', '2026-12-01 15:00:00.000000', 1, 1, 'ai:ip:f3f4ff6457402417348a26493f0ffdb79145c2b8da2f0e633d5185fcbabe7aa0')
+{"timestamp": "2026-12-01T15:38:24.537551+00:00", "level": "INFO", "logger": "sqlalchemy.engine.Engine", "message": "[cached since 0.357s ago] ('2026-12-01 15:00:00.000000', '2026-12-01 15:00:00.000000', '2026-12-01 15:00:00.000000', 1, 1, 'ai:ip:f3f4ff6457402417348a26493f0ffdb79145c2b8da2f0e633d5185fcbabe7aa0')", "request_id": "fb100cd2-b521-476c-aec9-efbb65830443", "taskName": "starlette.middleware.base.BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.coro", "asctime": "2026-12-01 21:08:24,537"}
+2026-12-01 21:08:24,539 INFO sqlalchemy.engine.Engine COMMIT
+{"timestamp": "2026-12-01T15:38:24.539063+00:00", "level": "INFO", "logger": "sqlalchemy.engine.Engine", "message": "COMMIT", "request_id": "fb100cd2-b521-476c-aec9-efbb65830443", "taskName": "starlette.middleware.base.BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.coro", "asctime": "2026-12-01 21:08:24,539"}
+2026-12-01 21:08:24,543 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+{"timestamp": "2026-12-01T15:38:24.543614+00:00", "level": "INFO", "logger": "sqlalchemy.engine.Engine", "message": "BEGIN (implicit)", "request_id": "fb100cd2-b521-476c-aec9-efbb65830443", "taskName": "starlette.middleware.base.BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.coro", "asctime": "2026-12-01 21:08:24,543"}
+2026-12-01 21:08:24,544 INFO sqlalchemy.engine.Engine SELECT rate_limits.count 
+FROM rate_limits 
+WHERE rate_limits."key" = ?
+{"timestamp": "2026-12-01T15:38:24.544619+00:00", "level": "INFO", "logger": "sqlalchemy.engine.Engine", "message": "SELECT rate_limits.count \nFROM rate_limits \nWHERE rate_limits.\"key\" = ?", "request_id": "fb100cd2-b521-476c-aec9-efbb65830443", "taskName": "starlette.middleware.base.BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.coro", "asctime": "2026-12-01 21:08:24,544"}
+2026-12-01 21:08:24,544 INFO sqlalchemy.engine.Engine [cached since 0.3483s ago] ('ai:ip:f3f4ff6457402417348a26493f0ffdb79145c2b8da2f0e633d5185fcbabe7aa0',)
+{"timestamp": "2026-12-01T15:38:24.544619+00:00", "level": "INFO", "logger": "sqlalchemy.engine.Engine", "message": "[cached since 0.3483s ago] ('ai:ip:f3f4ff6457402417348a26493f0ffdb79145c2b8da2f0e633d5185fcbabe7aa0',)", "request_id": "fb100cd2-b521-476c-aec9-efbb65830443", "taskName": "starlette.middleware.base.BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.coro", "asctime": "2026-12-01 21:08:24,544"}
+2026-12-01 21:08:24,548 INFO sqlalchemy.engine.Engine UPDATE rate_limits SET window_start=CASE WHEN (rate_limits.window_start < ?) THEN ? ELSE rate_limits.window_start END, count=CASE WHEN (rate_limits.window_start < ?) THEN ? ELSE rate_limits.count + ? END WHERE rate_limits."key" = ?
+{"timestamp": "2026-12-01T15:38:24.548170+00:00", "level": "INFO", "logger": "sqlalchemy.engine.Engine", "message": "UPDATE rate_limits SET window_start=CASE WHEN (rate_limits.window_start < ?) THEN ? ELSE rate_limits.window_start END, count=CASE WHEN (rate_limits.window_start < ?) THEN ? ELSE rate_limits.count + ? END WHERE rate_limits.\"key\" = ?", "request_id": "fb100cd2-b521-476c-aec9-efbb65830443", "taskName": "starlette.middleware.base.BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.coro", "asctime": "2026-12-01 21:08:24,548"}
+2026-12-01 21:08:24,548 INFO sqlalchemy.engine.Engine [cached since 0.3673s ago] ('2026-12-01 15:00:00.000000', '2026-12-01 15:00:00.000000', '2026-12-01 15:00:00.000000', 1, 1, 'ai:global')
+{"timestamp": "2026-12-01T15:38:24.548170+00:00", "level": "INFO", "logger": "sqlalchemy.engine.Engine", "message": "[cached since 0.3673s ago] ('2026-12-01 15:00:00.000000', '2026-12-01 15:00:00.000000', '2026-12-01 15:00:00.000000', 1, 1, 'ai:global')", "request_id": "fb100cd2-b521-476c-aec9-efbb65830443", "taskName": "starlette.middleware.base.BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.coro", "asctime": "2026-12-01 21:08:24,548"}
+2026-12-01 21:08:24,549 INFO sqlalchemy.engine.Engine COMMIT
+{"timestamp": "2026-12-01T15:38:24.549168+00:00", "level": "INFO", "logger": "sqlalchemy.engine.Engine", "message": "COMMIT", "request_id": "fb100cd2-b521-476c-aec9-efbb65830443", "taskName": "starlette.middleware.base.BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.coro", "asctime": "2026-12-01 21:08:24,549"}
+2026-12-01 21:08:24,553 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+{"timestamp": "2026-12-01T15:38:24.553174+00:00", "level": "INFO", "logger": "sqlalchemy.engine.Engine", "message": "BEGIN (implicit)", "request_id": "fb100cd2-b521-476c-aec9-efbb65830443", "taskName": "starlette.middleware.base.BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.coro", "asctime": "2026-12-01 21:08:24,553"}
+2026-12-01 21:08:24,554 INFO sqlalchemy.engine.Engine SELECT rate_limits.count 
+FROM rate_limits 
+WHERE rate_limits."key" = ?
+{"timestamp": "2026-12-01T15:38:24.554688+00:00", "level": "INFO", "logger": "sqlalchemy.engine.Engine", "message": "SELECT rate_limits.count \nFROM rate_limits \nWHERE rate_limits.\"key\" = ?", "request_id": "fb100cd2-b521-476c-aec9-efbb65830443", "taskName": "starlette.middleware.base.BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.coro", "asctime": "2026-12-01 21:08:24,554"}
+2026-12-01 21:08:24,554 INFO sqlalchemy.engine.Engine [cached since 0.3581s ago] ('ai:global',)
+{"timestamp": "2026-12-01T15:38:24.554688+00:00", "level": "INFO", "logger": "sqlalchemy.engine.Engine", "message": "[cached since 0.3581s ago] ('ai:global',)", "request_id": "fb100cd2-b521-476c-aec9-efbb65830443", "taskName": "starlette.middleware.base.BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.coro", "asctime": "2026-12-01 21:08:24,554"}
+2026-12-01 21:08:24,557 INFO sqlalchemy.engine.Engine UPDATE rate_limits SET window_start=CASE WHEN (rate_limits.window_start < ?) THEN ? ELSE rate_limits.window_start END, count=CASE WHEN (rate_limits.window_start < ?) THEN ? ELSE rate_limits.count + ? END WHERE rate_limits."key" = ?
+{"timestamp": "2026-12-01T15:38:24.557218+00:00", "level": "INFO", "logger": "sqlalchemy.engine.Engine", "message": "UPDATE rate_limits SET window_start=CASE WHEN (rate_limits.window_start < ?) THEN ? ELSE rate_limits.window_start END, count=CASE WHEN (rate_limits.window_start < ?) THEN ? ELSE rate_limits.count + ? END WHERE rate_limits.\"key\" = ?", "request_id": "fb100cd2-b521-476c-aec9-efbb65830443", "taskName": "starlette.middleware.base.BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.coro", "asctime": "2026-12-01 21:08:24,557"}
+2026-12-01 21:08:24,557 INFO sqlalchemy.engine.Engine [cached since 0.3767s ago] ('2026-12-01 15:00:00.000000', '2026-12-01 15:00:00.000000', '2026-12-01 15:00:00.000000', 1, 1, 'chat:user:00000000-0000-4000-8000-00000000ad01')
+{"timestamp": "2026-12-01T15:38:24.557218+00:00", "level": "INFO", "logger": "sqlalchemy.engine.Engine", "message": "[cached since 0.3767s ago] ('2026-12-01 15:00:00.000000', '2026-12-01 15:00:00.000000', '2026-12-01 15:00:00.000000', 1, 1, 'chat:user:00000000-0000-4000-8000-00000000ad01')", "request_id": "fb100cd2-b521-476c-aec9-efbb65830443", "taskName": "starlette.middleware.base.BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.coro", "asctime": "2026-12-01 21:08:24,557"}
+2026-12-01 21:08:24,558 INFO sqlalchemy.engine.Engine COMMIT
+{"timestamp": "2026-12-01T15:38:24.558730+00:00", "level": "INFO", "logger": "sqlalchemy.engine.Engine", "message": "COMMIT", "request_id": "fb100cd2-b521-476c-aec9-efbb65830443", "taskName": "starlette.middleware.base.BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.coro", "asctime": "2026-12-01 21:08:24,558"}
+2026-12-01 21:08:24,562 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+{"timestamp": "2026-12-01T15:38:24.562754+00:00", "level": "INFO", "logger": "sqlalchemy.engine.Engine", "message": "BEGIN (implicit)", "request_id": "fb100cd2-b521-476c-aec9-efbb65830443", "taskName": "starlette.middleware.base.BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.coro", "asctime": "2026-12-01 21:08:24,562"}
+2026-12-01 21:08:24,563 INFO sqlalchemy.engine.Engine SELECT rate_limits.count 
+FROM rate_limits 
+WHERE rate_limits."key" = ?
+{"timestamp": "2026-12-01T15:38:24.563758+00:00", "level": "INFO", "logger": "sqlalchemy.engine.Engine", "message": "SELECT rate_limits.count \nFROM rate_limits \nWHERE rate_limits.\"key\" = ?", "request_id": "fb100cd2-b521-476c-aec9-efbb65830443", "taskName": "starlette.middleware.base.BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.coro", "asctime": "2026-12-01 21:08:24,563"}
+2026-12-01 21:08:24,563 INFO sqlalchemy.engine.Engine [cached since 0.3678s ago] ('chat:user:00000000-0000-4000-8000-00000000ad01',)
+{"timestamp": "2026-12-01T15:38:24.564756+00:00", "level": "INFO", "logger": "sqlalchemy.engine.Engine", "message": "[cached since 0.3678s ago] ('chat:user:00000000-0000-4000-8000-00000000ad01',)", "request_id": "fb100cd2-b521-476c-aec9-efbb65830443", "taskName": "starlette.middleware.base.BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.coro", "asctime": "2026-12-01 21:08:24,563"}
+{"timestamp": "2026-12-01T15:38:24.614633+00:00", "level": "INFO", "logger": "httpx", "message": "HTTP Request: POST http://testserver/v1/chat/query \"HTTP/1.1 200 OK\"", "request_id": "", "taskName": null}
+2026-12-01 21:08:24,616 INFO sqlalchemy.engine.Engine ROLLBACK
+{"timestamp": "2026-12-01T15:38:24.616648+00:00", "level": "INFO", "logger": "sqlalchemy.engine.Engine", "message": "ROLLBACK", "request_id": "fb100cd2-b521-476c-aec9-efbb65830443", "taskName": "Task-1111", "asctime": "2026-12-01 21:08:24,616"}
+------------------------------ Captured log call ------------------------------
+INFO     sqlalchemy.engine.Engine:base.py:2694 BEGIN (implicit)
+INFO     sqlalchemy.engine.Engine:base.py:1837 UPDATE rate_limits SET window_start=CASE WHEN (rate_limits.window_start < ?) THEN ? ELSE rate_limits.window_start END, count=CASE WHEN (rate_limits.window_start < ?) THEN ? ELSE rate_limits.count + ? END WHERE rate_limits."key" = ?
+INFO     sqlalchemy.engine.Engine:base.py:1837 [cached since 0.3432s ago] ('2026-12-01 15:00:00.000000', '2026-12-01 15:00:00.000000', '2026-12-01 15:00:00.000000', 1, 1, 'ai:user:00000000-0000-4000-8000-00000000ad01')
+INFO     sqlalchemy.engine.Engine:base.py:2700 COMMIT
+INFO     sqlalchemy.engine.Engine:base.py:2694 BEGIN (implicit)
+INFO     sqlalchemy.engine.Engine:base.py:1837 SELECT rate_limits.count 
+FROM rate_limits 
+WHERE rate_limits."key" = ?
+INFO     sqlalchemy.engine.Engine:base.py:1837 [cached since 0.3376s ago] ('ai:user:00000000-0000-4000-8000-00000000ad01',)
+INFO     sqlalchemy.engine.Engine:base.py:1837 UPDATE rate_limits SET window_start=CASE WHEN (rate_limits.window_start < ?) THEN ? ELSE rate_limits.window_start END, count=CASE WHEN (rate_limits.window_start < ?) THEN ? ELSE rate_limits.count + ? END WHERE rate_limits."key" = ?
+INFO     sqlalchemy.engine.Engine:base.py:1837 [cached since 0.357s ago] ('2026-12-01 15:00:00.000000', '2026-12-01 15:00:00.000000', '2026-12-01 15:00:00.000000', 1, 1, 'ai:ip:f3f4ff6457402417348a26493f0ffdb79145c2b8da2f0e633d5185fcbabe7aa0')
+INFO     sqlalchemy.engine.Engine:base.py:2700 COMMIT
+INFO     sqlalchemy.engine.Engine:base.py:2694 BEGIN (implicit)
+INFO     sqlalchemy.engine.Engine:base.py:1837 SELECT rate_limits.count 
+FROM rate_limits 
+WHERE rate_limits."key" = ?
+INFO     sqlalchemy.engine.Engine:base.py:1837 [cached since 0.3483s ago] ('ai:ip:f3f4ff6457402417348a26493f0ffdb79145c2b8da2f0e633d5185fcbabe7aa0',)
+INFO     sqlalchemy.engine.Engine:base.py:1837 UPDATE rate_limits SET window_start=CASE WHEN (rate_limits.window_start < ?) THEN ? ELSE rate_limits.window_start END, count=CASE WHEN (rate_limits.window_start < ?) THEN ? ELSE rate_limits.count + ? END WHERE rate_limits."key" = ?
+INFO     sqlalchemy.engine.Engine:base.py:1837 [cached since 0.3673s ago] ('2026-12-01 15:00:00.000000', '2026-12-01 15:00:00.000000', '2026-12-01 15:00:00.000000', 1, 1, 'ai:global')
+INFO     sqlalchemy.engine.Engine:base.py:2700 COMMIT
+INFO     sqlalchemy.engine.Engine:base.py:2694 BEGIN (implicit)
+INFO     sqlalchemy.engine.Engine:base.py:1837 SELECT rate_limits.count 
+FROM rate_limits 
+WHERE rate_limits."key" = ?
+INFO     sqlalchemy.engine.Engine:base.py:1837 [cached since 0.3581s ago] ('ai:global',)
+INFO     sqlalchemy.engine.Engine:base.py:1837 UPDATE rate_limits SET window_start=CASE WHEN (rate_limits.window_start < ?) THEN ? ELSE rate_limits.window_start END, count=CASE WHEN (rate_limits.window_start < ?) THEN ? ELSE rate_limits.count + ? END WHERE rate_limits."key" = ?
+INFO     sqlalchemy.engine.Engine:base.py:1837 [cached since 0.3767s ago] ('2026-12-01 15:00:00.000000', '2026-12-01 15:00:00.000000', '2026-12-01 15:00:00.000000', 1, 1, 'chat:user:00000000-0000-4000-8000-00000000ad01')
+INFO     sqlalchemy.engine.Engine:base.py:2700 COMMIT
+INFO     sqlalchemy.engine.Engine:base.py:2694 BEGIN (implicit)
+INFO     sqlalchemy.engine.Engine:base.py:1837 SELECT rate_limits.count 
+FROM rate_limits 
+WHERE rate_limits."key" = ?
+INFO     sqlalchemy.engine.Engine:base.py:1837 [cached since 0.3678s ago] ('chat:user:00000000-0000-4000-8000-00000000ad01',)
+INFO     httpx:_client.py:1025 HTTP Request: POST http://testserver/v1/chat/query "HTTP/1.1 200 OK"
+INFO     sqlalchemy.engine.Engine:base.py:2697 ROLLBACK
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+tests/unit/test_m3_7_example_engine.py::test_alembic_0016_upgrade_downgrade
+  <frozen importlib._bootstrap>:530: DeprecationWarning: the load_module() method is deprecated and slated for removal in Python 3.12; use exec_module() instead
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED backend\tests\api\test_m2_4_summary.py::test_template_summarizer_passes_all_checks
+FAILED backend\tests\api\test_m2_4_summary.py::test_fallback_chain_on_groq_failure
+FAILED backend\tests\api\test_m2_5_chat.py::test_acceptance_2_numeric_query
+ERROR backend\tests\unit\test_import_annual_report_figures.py
+3 failed, 652 passed, 2 warnings, 1 error in 168.88s (0:02:48)

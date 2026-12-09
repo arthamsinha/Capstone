@@ -1,0 +1,57 @@
+{
+ "mode": "dry-run",
+ "model": "gemini-2.5-flash",
+ "started": "2026-12-01T16:11:11.068886+00:00",
+ "versions": {
+  "waaree": {
+   "version_id": "a38e8d41-2906-4939-a274-fe47dc4e63d9",
+   "run_id": "bb778b0f-18cf-4460-a60d-ba829eb846c5",
+   "chunks_selected": 6,
+   "status": "COMPLETED",
+   "candidates": 2,
+   "validation": {
+    "total_candidates": 2,
+    "accepted_count": 0,
+    "rejected_count": 2,
+    "conflict_count": 0,
+    "needs_review_count": 0
+   },
+   "top_failing_checks": {}
+  },
+  "premier": {
+   "version_id": "44770957-7ae2-4773-aa08-69ee889f04d7",
+   "run_id": "a60f1a82-b847-4634-8c1a-60323be0abc6",
+   "chunks_selected": 6,
+   "status": "COMPLETED",
+   "candidates": 1,
+   "validation": {
+    "total_candidates": 1,
+    "accepted_count": 0,
+    "rejected_count": 1,
+    "conflict_count": 0,
+    "needs_review_count": 0
+   },
+   "top_failing_checks": {}
+  },
+  "vikram": {
+   "version_id": "9be8709e-d543-4009-9d3e-ecc48b9251f9",
+   "run_id": "575a8fa0-5ead-4d0f-84fe-5909bd9c5128",
+   "chunks_selected": 6,
+   "status": "COMPLETED",
+   "candidates": 2,
+   "validation": {
+    "total_candidates": 2,
+    "accepted_count": 0,
+    "rejected_count": 2,
+    "conflict_count": 0,
+    "needs_review_count": 0
+   },
+   "top_failing_checks": {}
+  }
+ },
+ "finished": "2026-12-01T16:11:12.303864+00:00",
+ "http_requests": 0,
+ "input_tokens": 0,
+ "output_tokens": 0,
+ "est_cost_usd": 0.0
+}

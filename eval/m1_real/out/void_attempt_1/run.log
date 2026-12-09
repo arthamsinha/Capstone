@@ -1,0 +1,186 @@
+Gemini API attempt 1/3 failed for chunk f450ce73-c023-4c0c-9fe0-5c4757cd66da: Client error '400 Bad Request' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=your_gemini_api_key_here'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400
+Gemini API attempt 2/3 failed for chunk f450ce73-c023-4c0c-9fe0-5c4757cd66da: Client error '400 Bad Request' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=your_gemini_api_key_here'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400
+Gemini API attempt 3/3 failed for chunk f450ce73-c023-4c0c-9fe0-5c4757cd66da: Client error '400 Bad Request' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=your_gemini_api_key_here'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400
+All Gemini API attempts failed for chunk f450ce73-c023-4c0c-9fe0-5c4757cd66da
+Gemini API attempt 1/3 failed for chunk 68c8a33e-6623-4e83-a00c-b3d6a0b6ab01: Client error '400 Bad Request' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=your_gemini_api_key_here'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400
+Gemini API attempt 2/3 failed for chunk 68c8a33e-6623-4e83-a00c-b3d6a0b6ab01: Client error '400 Bad Request' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=your_gemini_api_key_here'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400
+Gemini API attempt 3/3 failed for chunk 68c8a33e-6623-4e83-a00c-b3d6a0b6ab01: Client error '400 Bad Request' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=your_gemini_api_key_here'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400
+All Gemini API attempts failed for chunk 68c8a33e-6623-4e83-a00c-b3d6a0b6ab01
+Gemini API attempt 1/3 failed for chunk 16464521-d47e-41cd-be19-af11a452ce1b: Client error '400 Bad Request' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=your_gemini_api_key_here'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400
+Gemini API attempt 2/3 failed for chunk 16464521-d47e-41cd-be19-af11a452ce1b: Client error '400 Bad Request' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=your_gemini_api_key_here'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400
+Gemini API attempt 3/3 failed for chunk 16464521-d47e-41cd-be19-af11a452ce1b: Client error '400 Bad Request' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=your_gemini_api_key_here'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400
+All Gemini API attempts failed for chunk 16464521-d47e-41cd-be19-af11a452ce1b
+Gemini API attempt 1/3 failed for chunk b87e821c-ebf4-4a62-ac67-5ca9da8f3f00: Client error '400 Bad Request' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=your_gemini_api_key_here'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400
+Gemini API attempt 2/3 failed for chunk b87e821c-ebf4-4a62-ac67-5ca9da8f3f00: Client error '400 Bad Request' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=your_gemini_api_key_here'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400
+Gemini API attempt 3/3 failed for chunk b87e821c-ebf4-4a62-ac67-5ca9da8f3f00: Client error '400 Bad Request' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=your_gemini_api_key_here'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400
+All Gemini API attempts failed for chunk b87e821c-ebf4-4a62-ac67-5ca9da8f3f00
+Gemini API attempt 1/3 failed for chunk ce698802-5f81-4fbc-b1b7-e16bbb9fb5da: Client error '400 Bad Request' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=your_gemini_api_key_here'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400
+Gemini API attempt 2/3 failed for chunk ce698802-5f81-4fbc-b1b7-e16bbb9fb5da: Client error '400 Bad Request' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=your_gemini_api_key_here'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400
+Gemini API attempt 3/3 failed for chunk ce698802-5f81-4fbc-b1b7-e16bbb9fb5da: Client error '400 Bad Request' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=your_gemini_api_key_here'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400
+All Gemini API attempts failed for chunk ce698802-5f81-4fbc-b1b7-e16bbb9fb5da
+Traceback (most recent call last):
+  File "C:\Users\artha\Downloads\Capstone\backend\app\services\m1_extraction\extraction_service.py", line 156, in run_extraction
+    llm_outs = await asyncio.gather(*(fetch_llm_chunk(c) for c in chunks_to_call))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\artha\Downloads\Capstone\backend\app\services\m1_extraction\extraction_service.py", line 115, in fetch_llm_chunk
+    raw_candidates, tokens, _ = await self.llm_service.extract_chunk(
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\artha\Downloads\Capstone\eval\m1_real\run_extraction.py", line 142, in extract_chunk
+    raise Stop(f"first 5 chunks all failed (last HTTP status {st}); see http.jsonl")
+Stop: first 5 chunks all failed (last HTTP status 400); see http.jsonl
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1806, in _execute_context
+    context = constructor(
+              ^^^^^^^^^^^^
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\engine\default.py", line 1692, in _init_compiled
+    self.cursor = self.create_cursor()
+                  ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\engine\default.py", line 2031, in create_cursor
+    return self.create_default_cursor()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\engine\default.py", line 2037, in create_default_cursor
+    return self._dbapi_connection.cursor()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\pool\base.py", line 1549, in cursor
+    return self.dbapi_connection.cursor(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\connectors\asyncio.py", line 391, in cursor
+    return self._cursor_cls(self)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\connectors\asyncio.py", line 178, in __init__
+    self._cursor = self._aenter_cursor(cursor)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\connectors\asyncio.py", line 187, in _aenter_cursor
+    self._adapt_connection._handle_exception(error)
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\connectors\asyncio.py", line 412, in _handle_exception
+    self._handle_exception_no_connection(self.dbapi, error)
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\dialects\sqlite\aiosqlite.py", line 237, in _handle_exception_no_connection
+    super()._handle_exception_no_connection(dbapi, error)
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\connectors\asyncio.py", line 409, in _handle_exception_no_connection
+    raise error.with_traceback(exc_info[2])
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\connectors\asyncio.py", line 185, in _aenter_cursor
+    return await_(cursor.__aenter__())  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\util\concurrency.py", line 157, in await_
+    raise exc.MissingGreenlet(
+sqlalchemy.exc.MissingGreenlet: greenlet_spawn has not been called; can't call await_() here. Was IO attempted in an unexpected place? (Background on this error at: https://sqlalche.me/e/21/xd2s)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\artha\Downloads\Capstone\eval\m1_real\run_extraction.py", line 205, in <module>
+    asyncio.run(main())
+  File "C:\Users\artha\AppData\Local\Programs\Python\Python312\Lib\asyncio\runners.py", line 194, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "C:\Users\artha\AppData\Local\Programs\Python\Python312\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\artha\AppData\Local\Programs\Python\Python312\Lib\asyncio\base_events.py", line 686, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "C:\Users\artha\Downloads\Capstone\eval\m1_real\run_extraction.py", line 180, in main
+    run = await svc.run_extraction(vid, req)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\artha\Downloads\Capstone\backend\app\services\m1_extraction\extraction_service.py", line 210, in run_extraction
+    await self.repo.complete_run(run.run_id, ExtractionRunStatus.FAILED)
+                                 ^^^^^^^^^^
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\orm\attributes.py", line 575, in __get__
+    return self.impl.get(state, dict_)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\orm\attributes.py", line 1091, in get
+    value = self._fire_loader_callables(state, key, passive)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\orm\attributes.py", line 1121, in _fire_loader_callables
+    return state._load_expired(state, passive)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\orm\state.py", line 833, in _load_expired
+    self.manager.expired_attribute_loader(self, toload, passive)
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\orm\loading.py", line 1700, in _load_scalar_attributes
+    result = _load_on_ident(
+             ^^^^^^^^^^^^^^^
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\orm\loading.py", line 518, in _load_on_ident
+    return _load_on_pk_identity(
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\orm\loading.py", line 702, in _load_on_pk_identity
+    session.execute(
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\orm\session.py", line 2473, in execute
+    return self._execute_internal(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\orm\session.py", line 2363, in _execute_internal
+    compile_state_cls.orm_execute_statement(
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\orm\context.py", line 320, in orm_execute_statement
+    result = conn.execute(
+             ^^^^^^^^^^^^^
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1463, in execute
+    return meth(
+           ^^^^^
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\sql\elements.py", line 533, in _execute_on_connection
+    return connection._execute_clauseelement(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1683, in _execute_clauseelement
+    ret = self._execute_context(
+          ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1812, in _execute_context
+    self._handle_dbapi_exception(
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\engine\base.py", line 2347, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1806, in _execute_context
+    context = constructor(
+              ^^^^^^^^^^^^
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\engine\default.py", line 1692, in _init_compiled
+    self.cursor = self.create_cursor()
+                  ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\engine\default.py", line 2031, in create_cursor
+    return self.create_default_cursor()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\engine\default.py", line 2037, in create_default_cursor
+    return self._dbapi_connection.cursor()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\pool\base.py", line 1549, in cursor
+    return self.dbapi_connection.cursor(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\connectors\asyncio.py", line 391, in cursor
+    return self._cursor_cls(self)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\connectors\asyncio.py", line 178, in __init__
+    self._cursor = self._aenter_cursor(cursor)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\connectors\asyncio.py", line 187, in _aenter_cursor
+    self._adapt_connection._handle_exception(error)
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\connectors\asyncio.py", line 412, in _handle_exception
+    self._handle_exception_no_connection(self.dbapi, error)
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\dialects\sqlite\aiosqlite.py", line 237, in _handle_exception_no_connection
+    super()._handle_exception_no_connection(dbapi, error)
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\connectors\asyncio.py", line 409, in _handle_exception_no_connection
+    raise error.with_traceback(exc_info[2])
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\connectors\asyncio.py", line 185, in _aenter_cursor
+    return await_(cursor.__aenter__())  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\artha\Downloads\Capstone\.venv\Lib\site-packages\sqlalchemy\util\concurrency.py", line 157, in await_
+    raise exc.MissingGreenlet(
+sqlalchemy.exc.StatementError: (sqlalchemy.exc.MissingGreenlet) greenlet_spawn has not been called; can't call await_() here. Was IO attempted in an unexpected place?
+[SQL: SELECT extraction_run.run_id, extraction_run.version_id, extraction_run.model_id, extraction_run.prompt_version, extraction_run.schema_version, extraction_run.status, extraction_run.started_at, extraction_run.finished_at, extraction_run.config_json, extraction_run.cost_tokens, extraction_run.chunks_processed, extraction_run.candidates_count, extraction_run.rejected_count 
+FROM extraction_run 
+WHERE extraction_run.run_id = ?]
+[parameters: [{'pk_1': '4b47b645-2c3f-4606-beaf-1b9b7906b0dc'}]]
+(Background on this error at: https://sqlalche.me/e/21/xd2s)
+sys:1: RuntimeWarning: coroutine 'Connection.cursor' was never awaited

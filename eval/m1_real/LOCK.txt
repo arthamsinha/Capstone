@@ -1,0 +1,14 @@
+Locked: 2026-12-01T21:41:20+05:30  repo commit: f55cabd1d6266b816127b07f0355ff808d45bfc7 (eval files uncommitted)
+No live LLM request made before this lock.
+c6519863d37cfcab5c93014c91c9222321087e183ef47532b081caf7b334fcb3 *PROTOCOL.md
+6c3c1931f9d1af9d3d07b3e10d5513e839f7232febc89a62892f4348628be879 *gold_relations.jsonl
+12ac9c42e61bf37972ea0aa62285f137a672f8188268cb7703130d5367de4fe9 *build_gold.py
+3ce30be7682c352dc770ef73a29fe2f5719e4a4a3697419cd7a6e50c9427b976 *prepare.py
+ffefc4fb9a350e8aa5435e259e15c65e9d0fdc28e94e18ef2849201d766b67be *chunk.py
+cf816c9bc55e32747280aafe1f323dee0e97fdc1aa96473948448e8ddbfcbd4c *run_extraction.py
+Amended 2026-12-01T21:42:30+05:30: run_extraction.py stop handling (deviation 1, no data produced before this change)
+4d0366f94fb53b01d36347f0647596ef3cb1aad546acba4242ab6e166a64fc0a *run_extraction.py
+2c5ff2941bf1c435d83e3381d9ab1c07045df49db57f8e428fbfdbcd6ddb044c *score.py
+Amended 2026-12-01T21:42:49+05:30: honorifics in name normalisation (deviation 2, before any valid data)
+df840c374c1d4b3ac28d15ed78ee137760bb70a4326cd489a067d7044546daef *PROTOCOL.md
+347b17e63edc100623e70da48a442b87719cdce08652497a029837a4f6d04c7c *score.py

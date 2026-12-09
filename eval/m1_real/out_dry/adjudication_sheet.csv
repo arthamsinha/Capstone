@@ -1,0 +1,10 @@
+kind,company,relation,subject,object,quote,label (correct/incorrect),adjudicator
+scored_type_not_in_gold,Waaree Energies Limited,SUBSIDIARY_OF,Axis Capital Limited,our Company," |  |  |  |  |
+|  |  |  |  |  |  |  |
+| Axis Capital Limited 1st Floor, Axis House Pandurang Budhkar",,
+scored_type_not_in_gold,Premier Energies Limited,SUBSIDIARY_OF,Kotak Mahindra Capital Company Limited,our Company," |
+|  |  |  |  |  |  |  |  |  |  |  |
+| Kotak Mahindra Capital Company Limited 1st Floor, 27 BKC, Plot No. C-27, ‘G’ B",,
+scored_type_not_in_gold,Vikram Solar Limited,SUBSIDIARY_OF,JM Financial Limited,our Company," OFFER |
+|  |  |  |  |  |  |  |  |  |
+| JM Financial Limited 7th Floor, Cnergy Appasaheb Marathe Mar",,
