@@ -48,7 +48,7 @@ const GLOSSARY_DEFINITIONS: Record<string, { title: string; definition: string; 
     title: 'Transaction Costs & Fee Drag',
     definition: 'Brokerage fees, exchange transaction charges, and statutory levies deducted upon trade execution that erode net investment returns.',
     formula: '\\text{Fee Drag (\\%)} = \\frac{\\text{Total Simulation Fees}}{\\text{Starting Virtual Capital}} \\times 100',
-    interpretation: 'In virtual simulation, each trade incurs 0.10% variable turnover fee plus ₹20 flat execution cost.',
+    interpretation: 'In virtual simulation, each sell incurs a 0.10% variable fee plus ₹20 flat execution cost; buys are free.',
   },
   'holding-period': {
     title: 'Holding Period (FIFO)',

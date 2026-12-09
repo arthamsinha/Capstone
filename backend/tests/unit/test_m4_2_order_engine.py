@@ -187,12 +187,12 @@ class TestOrderExecutionEngine:
         fill1 = OrderExecutionEngine.execute_order(sync_db_session, pid, req1)
         assert fill1.status == OrderStatus.FILLED
         assert fill1.execution_price == Decimal("2500.00")
-        assert fill1.fee == Decimal("45.00")
-        assert fill1.cash_after == Decimal("974955.00")
+        assert fill1.fee == Decimal("0.00")
+        assert fill1.cash_after == Decimal("975000.00")
         assert fill1.holding is not None
         assert fill1.holding.quantity == 10
-        assert fill1.holding.total_cost == Decimal("25045.00")
-        assert fill1.holding.avg_cost == Decimal("2504.50")
+        assert fill1.holding.total_cost == Decimal("25000.00")
+        assert fill1.holding.avg_cost == Decimal("2500.00")
 
         # Stage 2: Buy 5 more WAAREEENER @ ₹3,000.00 on 2024-11-14
         # Notional: 5 * 3000 = 15,000.00
@@ -212,11 +212,11 @@ class TestOrderExecutionEngine:
         fill2 = OrderExecutionEngine.execute_order(sync_db_session, pid, req2)
         assert fill2.status == OrderStatus.FILLED
         assert fill2.execution_price == Decimal("3000.00")
-        assert fill2.fee == Decimal("35.00")
-        assert fill2.cash_after == Decimal("959920.00")
+        assert fill2.fee == Decimal("0.00")
+        assert fill2.cash_after == Decimal("960000.00")
         assert fill2.holding.quantity == 15
-        assert fill2.holding.total_cost == Decimal("40080.00")
-        assert fill2.holding.avg_cost == Decimal("2672.00")
+        assert fill2.holding.total_cost == Decimal("40000.00")
+        assert fill2.holding.avg_cost == Decimal("2666.67")
 
         # Stage 3: Sell 6 WAAREEENER @ ₹3,200.00 on 2024-11-15 (Partial Sell)
         # Notional: 6 * 3200 = 19,200.00
@@ -238,10 +238,10 @@ class TestOrderExecutionEngine:
         assert fill3.status == OrderStatus.FILLED
         assert fill3.execution_price == Decimal("3200.00")
         assert fill3.fee == Decimal("39.20")
-        assert fill3.cash_after == Decimal("979080.80")
+        assert fill3.cash_after == Decimal("979160.80")
         assert fill3.holding.quantity == 9
-        assert fill3.holding.total_cost == Decimal("24048.00")
-        assert fill3.holding.avg_cost == Decimal("2672.00")
+        assert fill3.holding.total_cost == Decimal("24000.00")
+        assert fill3.holding.avg_cost == Decimal("2666.67")
 
         # Stage 4: Sell remaining 9 WAAREEENER @ ₹3,500.00 on 2024-11-16 (Full Sell)
         # Notional: 9 * 3500 = 31,500.00
@@ -262,7 +262,7 @@ class TestOrderExecutionEngine:
         assert fill4.status == OrderStatus.FILLED
         assert fill4.execution_price == Decimal("3500.00")
         assert fill4.fee == Decimal("51.50")
-        assert fill4.cash_after == Decimal("1010529.30")
+        assert fill4.cash_after == Decimal("1010609.30")
         assert fill4.holding.quantity == 0
         assert fill4.holding.total_cost == Decimal("0.00")
         assert fill4.holding.avg_cost == Decimal("0.00")
@@ -292,13 +292,13 @@ class TestOrderExecutionEngine:
         # First submission
         fill1 = OrderExecutionEngine.execute_order(sync_db_session, pid, req)
         assert fill1.status == OrderStatus.FILLED
-        assert fill1.cash_after == Decimal("974955.00")
+        assert fill1.cash_after == Decimal("975000.00")
 
         # Second submission with same client_order_id
         fill2 = OrderExecutionEngine.execute_order(sync_db_session, pid, req)
         assert fill2.status == OrderStatus.FILLED
         assert fill2.order_id == fill1.order_id
-        assert fill2.cash_after == Decimal("974955.00")  # Cash not deducted twice
+        assert fill2.cash_after == Decimal("975000.00")  # Cash not deducted twice
         assert any("IDEMPOTENT_REPLAY" in w for w in fill2.warnings)
 
         # Exactly 1 ledger entry exists
@@ -472,7 +472,7 @@ class TestOrderExecutionEngine:
         final_portfolio = OrderExecutionEngine.get_portfolio(sync_db_session, pid)
         assert final_portfolio is not None
         assert final_portfolio.cash >= Decimal("0.00")
-        assert final_portfolio.cash == Decimal("30000.00") - Decimal("25045.00")
+        assert final_portfolio.cash == Decimal("30000.00") - Decimal("25000.00")
 
     def test_api_endpoints_handler(self, sync_db_session: Session):
         """Verify FastAPI route handlers directly for create_portfolio, get_portfolio, and submit_order."""
@@ -510,7 +510,7 @@ class TestOrderExecutionEngine:
         )
         assert ord_env.status == "ok"
         assert ord_env.data.status == OrderStatus.FILLED
-        assert ord_env.data.cash_after == Decimal("974955.00")
+        assert ord_env.data.cash_after == Decimal("975000.00")
         assert ord_env.data.holding.quantity == 10
-        assert ord_env.data.holding.avg_cost == Decimal("2504.50")
+        assert ord_env.data.holding.avg_cost == Decimal("2500.00")
 

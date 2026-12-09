@@ -525,32 +525,70 @@ class TemplateDebriefSummarizer:
             )
         ]
 
-        # Learning points
+        # Learning points: choose the three concepts most relevant to THIS session's metrics.
+        # (score, term_id, text, value_ids); every number quoted exists in the fact pack.
+        bm = fact_pack.behaviour_metrics
+        ha = fact_pack.headline_analytics
+
+        def _num(x: Any) -> float:
+            try:
+                return float(x)
+            except (TypeError, ValueError):
+                return 0.0
+
+        top_w = _num(bm.get("max_single_position_weight"))
+        cash_w = _num(bm.get("cash_drag_pct"))
+        fee_d = _num(bm.get("fee_drag_pct"))
+        turn = _num(turnover_pct)
+        dd = _num(ha.get("max_drawdown_pct"))
+        vol = ha.get("annualized_volatility")
+        excess = bm.get("benchmark_excess_return_pct")
+
+        candidates: list[tuple[float, str, str, list[str]]] = [
+            (top_w / 25.0, "concentration-risk",
+             f"Concentration risk reflects exposure to single-stock volatility, observed here with "
+             f"a top position weight of {Decimal(str(top_w)):.2f}%.",
+             [v for v in [v_max_pos] if v]),
+            (turn / 0.25, "turnover",
+             f"Portfolio turnover measures trading intensity relative to equity, registering "
+             f"{Decimal(str(turn)):.4f} in this practice session.",
+             [v for v in [v_turnover] if v]),
+            (dd / 5.0, "drawdown",
+             f"Drawdown indicates the largest drop from an equity peak, measured here at "
+             f"{Decimal(str(dd)):.2f}%.",
+             [v for v in [v_dd] if v]),
+            (cash_w / 50.0, "cash-allocation",
+             f"Cash allocation is the share of the portfolio left uninvested, averaging "
+             f"{Decimal(str(cash_w)):.2f}% in this practice session.",
+             [v for v in [v_cash_drag] if v]),
+            (fee_d / 0.5, "transaction-costs",
+             f"Transaction costs reduce returns on every trade, here equal to "
+             f"{Decimal(str(fee_d)):.2f}% of initial capital.",
+             [v for v in [v_fee_drag] if v]),
+        ]
+        if vol is not None:
+            candidates.append(
+                (_num(vol) / 30.0, "volatility",
+                 f"Volatility measures how widely daily returns swing, recorded here at "
+                 f"{Decimal(str(_num(vol))):.2f}% annualized.",
+                 [v for v in [v_vol] if v])
+            )
+        if excess is not None:
+            candidates.append(
+                (abs(_num(excess)) / 5.0, "benchmark",
+                 f"A benchmark is a reference index for comparison; this session's return differed from it by "
+                 f"{abs(Decimal(str(_num(excess)))):.2f}%.",
+                 [v for v in [v_excess] if v])
+            )
+        allowed_now = set(fact_pack.allowed_glossary_terms) or set(DEFAULT_ALLOWED_GLOSSARY)
+        eligible = [c for c in candidates if c[1] in allowed_now and c[3]]
+        # Highest relevance first; ties keep the original concentration/turnover/drawdown order.
+        eligible.sort(key=lambda c: -c[0])
+        chosen = eligible[:3]
+        if len(chosen) < 2:
+            chosen = [c for c in candidates if c[1] in allowed_now][:3] or candidates[:3]
         learning_points = [
-            LearningPoint(
-                term_id="concentration-risk",
-                text=(
-                    f"Concentration risk reflects exposure to single-stock volatility, observed here with "
-                    f"a top position weight of {Decimal(str(fact_pack.behaviour_metrics.get('max_single_position_weight', 0.0))):.2f}%."
-                ),
-                value_ids=[v for v in [v_max_pos] if v],
-            ),
-            LearningPoint(
-                term_id="turnover",
-                text=(
-                    f"Portfolio turnover measures trading intensity relative to equity, registering {Decimal(str(turnover_pct)):.4f} "
-                    f"in this practice session."
-                ),
-                value_ids=[v for v in [v_turnover] if v],
-            ),
-            LearningPoint(
-                term_id="drawdown",
-                text=(
-                    f"Drawdown indicates the largest drop from an equity peak, measured here at "
-                    f"{Decimal(str(fact_pack.headline_analytics.get('max_drawdown_pct', 0.0))):.2f}%."
-                ),
-                value_ids=[v for v in [v_dd] if v],
-            ),
+            LearningPoint(term_id=t, text=txt, value_ids=vids) for _, t, txt, vids in chosen
         ]
 
         # Dual summaries (Beginner vs Expert)

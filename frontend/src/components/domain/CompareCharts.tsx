@@ -754,8 +754,8 @@ export const CompareCharts: React.FC<CompareChartsProps> = ({
 
       {/* Notes / Contextual Caveat Banner */}
       {pricesData?.notes && pricesData.notes.length > 0 && activeTab === 'prices' && (
-        <div className="bg-amber-500/10 border border-amber-500/30 rounded p-2.5 text-xs text-amber-800 dark:text-amber-200 flex items-start space-x-2">
-          <Info className="w-4 h-4 mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" />
+        <div className="bg-warning-soft border border-warning/30 rounded p-2.5 text-xs text-warning flex items-start space-x-2">
+          <Info className="w-4 h-4 mt-0.5 shrink-0 text-warning" />
           <div className="space-y-1">
             {pricesData.notes.map((note, idx) => (
               <p key={idx}>{note}</p>

@@ -442,7 +442,7 @@ export const OrderTicketModal: React.FC<OrderTicketModalProps> = ({
                   <span className="font-mono text-text">₹{Number(preview.gross_amount).toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-text-muted">Simulation Fees (0.10% + ₹20 flat):</span>
+                  <span className="text-text-muted">Simulation Fees (sell only: 0.10% + ₹20 flat):</span>
                   <span className="font-mono text-text">₹{Number(preview.fee).toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between items-center pt-1 border-t border-border font-medium">

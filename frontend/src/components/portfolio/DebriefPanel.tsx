@@ -37,6 +37,32 @@ export const DebriefPanel: React.FC<DebriefPanelProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [hoveredValueId, setHoveredValueId] = useState<string | null>(null);
+  // Citation chip clicked open, keyed by "<bullet key>:<value id>" so each bullet toggles on its own.
+  const [openCitation, setOpenCitation] = useState<string | null>(null);
+
+  // Resolve a citation id (e.g. v23) to its human-readable fact-pack entry.
+  const describeCitation = (vid: string): string => {
+    const c = (debrief?.what_was_sent?.citations ?? {})[vid] as
+      | { label?: string; value?: unknown; unit?: string | null; source?: string; formatted?: unknown; provenance?: string }
+      | undefined;
+    if (!c || !c.label) return `Fact Pack Citation: ${vid}`;
+    const f = c.formatted ? String(c.formatted) : '';
+    const val = c.value === null || c.value === undefined ? 'n/a' : String(c.value);
+    const unit = c.unit && c.unit !== 'RAW' ? ` ${c.unit}` : '';
+    const shown = f || `${val}${unit}`;
+    const src = c.provenance || c.source;
+    return `${c.label}: ${shown}${src ? ` (source: ${String(src).toLowerCase().replace(/_/g, ' ')})` : ''}`;
+  };
+
+  const renderCitationDetail = (bulletKey: string, ids: string[]) => {
+    const active = ids.find((vid) => openCitation === `${bulletKey}:${vid}`);
+    if (!active) return null;
+    return (
+      <div className="mt-1 px-2 py-1 rounded bg-surface-raised border border-border text-[13px] text-text-muted">
+        <span className="font-mono font-semibold text-text">{active}</span> = {describeCitation(active)}
+      </div>
+    );
+  };
 
   // Load history on mount or portfolio change
   useEffect(() => {
@@ -287,18 +313,22 @@ export const DebriefPanel: React.FC<DebriefPanelProps> = ({
                       {b.value_ids && b.value_ids.length > 0 && (
                         <span className="inline-flex items-center space-x-1 ml-2">
                           {b.value_ids.map((vid) => (
-                            <span
+                            <button
+                              type="button"
                               key={vid}
+                              onClick={() => setOpenCitation(openCitation === `s${idx}:${vid}` ? null : `s${idx}:${vid}`)}
                               onMouseEnter={() => setHoveredValueId(vid)}
                               onMouseLeave={() => setHoveredValueId(null)}
-                              className="px-1.5 py-0.2 rounded font-mono text-[13px] bg-primary-soft text-primary border border-primary/20 cursor-help"
-                              title={`Verified Citation: ${vid}`}
+                              className="px-1.5 py-0.2 rounded font-mono text-[13px] bg-primary-soft text-primary border border-primary/20 cursor-pointer"
+                              title={describeCitation(vid)}
+                              aria-expanded={openCitation === `s${idx}:${vid}`}
                             >
                               {vid}
-                            </span>
+                            </button>
                           ))}
                         </span>
                       )}
+                      {b.value_ids && renderCitationDetail(`s${idx}`, b.value_ids)}
                     </div>
                   </div>
                 ))}
@@ -347,22 +377,27 @@ export const DebriefPanel: React.FC<DebriefPanelProps> = ({
                             {b.value_ids && b.value_ids.length > 0 && (
                               <span className="inline-flex items-center space-x-1 ml-1.5">
                                 {b.value_ids.map((vid) => (
-                                  <span
+                                  <button
+                                    type="button"
                                     key={vid}
+                                    onClick={() =>
+                                      setOpenCitation(openCitation === `d${sec.key}${bIdx}:${vid}` ? null : `d${sec.key}${bIdx}:${vid}`)
+                                    }
                                     onMouseEnter={() => setHoveredValueId(vid)}
                                     onMouseLeave={() => setHoveredValueId(null)}
-                                    className={`px-1 py-0.2 rounded font-mono text-[13px] border transition-colors cursor-help ${
-                                      hoveredValueId === vid
+                                    className={`px-1 py-0.2 rounded font-mono text-[13px] border transition-colors cursor-pointer ${
+                                      hoveredValueId === vid || openCitation === `d${sec.key}${bIdx}:${vid}`
                                         ? 'bg-primary text-primary-contrast border-primary font-bold'
                                         : 'bg-surface-raised text-text-subtle border-border'
                                     }`}
-                                    title={`Fact Pack Citation: ${vid}`}
+                                    title={describeCitation(vid)}
                                   >
                                     {vid}
-                                  </span>
+                                  </button>
                                 ))}
                               </span>
                             )}
+                            {b.value_ids && renderCitationDetail(`d${sec.key}${bIdx}`, b.value_ids)}
                           </div>
                         </div>
                       ))}

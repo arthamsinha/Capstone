@@ -8,7 +8,7 @@ Covers:
    - Deterministic ledger replay reproduces final state exactly.
    - Duplicate client_order_id idempotency (no double-fills, no double fees).
    - 100 random concurrent orders never overspend or oversell.
-   - Configured fee math exactness (0.10% + ₹20 flat).
+   - Configured fee math exactness (0.10% + ₹20 flat, sells only).
    - Strict Decimal usage across all money paths (AST / code grep check).
 
 2. Independent Verification:
@@ -290,21 +290,21 @@ class TestM45Invariants:
         )
         pid = port.portfolio_id
 
-        # 1. Valid buy taking cash down to ~₹24,955
+        # 1. Valid buy taking cash down to ₹25,000 (buys carry no fee)
         res1 = OrderExecutionEngine.execute_order(
             db_session, pid, CreateOrderRequest(client_order_id="c1", symbol="RELIANCE", side=OrderSide.BUY, quantity=10, as_of_date="2026-11-01")
         )
         assert res1.status == OrderStatus.FILLED
-        assert res1.cash_after == Decimal("24955.00")
+        assert res1.cash_after == Decimal("25000.00")
         assert res1.cash_after >= Decimal("0.00")
 
-        # 2. Oversized buy attempt requiring ₹50,070 > ₹24,955
+        # 2. Oversized buy attempt requiring ₹50,000 > ₹25,000
         res2 = OrderExecutionEngine.execute_order(
             db_session, pid, CreateOrderRequest(client_order_id="c2", symbol="RELIANCE", side=OrderSide.BUY, quantity=20, as_of_date="2026-11-01")
         )
         assert res2.status == OrderStatus.REJECTED
         assert "INSUFFICIENT_CASH" in (res2.reject_reason or "")
-        assert res2.cash_after == Decimal("24955.00")
+        assert res2.cash_after == Decimal("25000.00")
         assert res2.cash_after >= Decimal("0.00")
 
         # 3. Verify database state
@@ -498,7 +498,7 @@ class TestM45Invariants:
             assert h.total_cost >= Decimal("0.00")
 
     def test_invariant_fee_application_exact(self, db_session):
-        """Invariant 7: Brokerage and exchange fees are computed to the exact paisa (0.10% + ₹20 flat)."""
+        """Invariant 7: Brokerage and exchange fees are computed to the exact paisa (0.10% + ₹20 flat, sells only)."""
         populate_test_universe(db_session)
         port = OrderExecutionEngine.create_portfolio(db_session, CreatePortfolioRequest())
         pid = port.portfolio_id
@@ -506,7 +506,7 @@ class TestM45Invariants:
         res_buy = OrderExecutionEngine.execute_order(
             db_session, pid, CreateOrderRequest(client_order_id="fee_b1", symbol="RELIANCE", side=OrderSide.BUY, quantity=10, as_of_date="2026-11-01")
         )
-        assert res_buy.fee == Decimal("45.00")
+        assert res_buy.fee == Decimal("0.00")  # buys are free; fee is charged on sells only
 
         res_sell = OrderExecutionEngine.execute_order(
             db_session, pid, CreateOrderRequest(client_order_id="fee_s1", symbol="RELIANCE", side=OrderSide.SELL, quantity=5, as_of_date="2026-11-02")

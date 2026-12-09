@@ -383,7 +383,11 @@ class OrderExecutionEngine:
         settings = get_settings()
         fee_pct = Decimal(str(settings.SIMULATION_FEE_PCT))
         fee_flat = Decimal(str(settings.SIMULATION_FEE_FLAT))
-        fee = ((notional * fee_pct) + fee_flat).quantize(PAISA, ROUND_HALF_UP)
+        # Fee model: charged on SELL only (buys are free, like zero-brokerage delivery trades).
+        if req.side == OrderSide.SELL:
+            fee = ((notional * fee_pct) + fee_flat).quantize(PAISA, ROUND_HALF_UP)
+        else:
+            fee = Decimal("0.00")
 
         # 5. Branch on Order Side: BUY
         if req.side == OrderSide.BUY:
@@ -957,7 +961,8 @@ class OrderExecutionEngine:
         p = quote_res.price
         gross = (Decimal(str(req.quantity)) * p).quantize(PAISA, ROUND_HALF_UP)
         brokerage = (gross * fee_pct).quantize(PAISA, ROUND_HALF_UP)
-        fee = (brokerage + fee_flat).quantize(PAISA, ROUND_HALF_UP)
+        # Fee model: charged on SELL only.
+        fee = (brokerage + fee_flat).quantize(PAISA, ROUND_HALF_UP) if req.side == OrderSide.SELL else Decimal("0.00")
 
         if req.side == OrderSide.BUY:
             net = gross + fee

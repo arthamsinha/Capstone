@@ -149,7 +149,7 @@ export const BehaviourTab: React.FC<BehaviourTabProps> = ({ behaviour, onOpenExp
                 ₹{Number(trading_activity?.total_fees?.value ?? 0).toFixed(2)}
               </span>
               <span className="text-[13px] text-text-muted mt-0.5 block">
-                0.10% variable + ₹20 flat/trade
+                0.10% + ₹20 flat per sell (buys free)
               </span>
             </div>
 
@@ -307,7 +307,19 @@ export const BehaviourTab: React.FC<BehaviourTabProps> = ({ behaviour, onOpenExp
             <span className="font-semibold text-text block">Drawdown Trajectory</span>
             <span className="text-[13px] text-text-muted">
               Peak: {drawdown_timing.peak_date || 'None'} | Trough: {drawdown_timing.trough_date || 'None'}{' '}
-              {drawdown_timing.drawdown_duration_days !== null && `(${drawdown_timing.drawdown_duration_days} days decline)`}
+              {(() => {
+                // The API does not send a duration, so derive it from the peak and trough dates.
+                const d =
+                  drawdown_timing.drawdown_duration_days ??
+                  (drawdown_timing.peak_date && drawdown_timing.trough_date
+                    ? Math.round(
+                        (new Date(drawdown_timing.trough_date).getTime() -
+                          new Date(drawdown_timing.peak_date).getTime()) /
+                          86400000,
+                      )
+                    : null);
+                return d !== null && !Number.isNaN(d) ? `(${d} calendar days decline)` : null;
+              })()}
             </span>
           </div>
         </div>

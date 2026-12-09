@@ -30,7 +30,7 @@ export const AttributionTab: React.FC<AttributionTabProps> = ({
   const currentTokens = (resolvedTheme === 'dark' ? darkTokens : lightTokens).colors;
   const chartPalette = (resolvedTheme === 'dark' ? darkTokens : lightTokens).chart.palette;
 
-  const [selectedSymbol, setSelectedSymbol] = useState<string>('PORTFOLIO');
+  const [selectedSymbol, setSelectedSymbol] = useState<string>('');
   const [showTableView, setShowTableView] = useState(false);
   const chartRef = useRef<HTMLDivElement>(null);
   const chartInstance = useRef<echarts.ECharts | null>(null);
@@ -172,9 +172,15 @@ export const AttributionTab: React.FC<AttributionTabProps> = ({
     );
   }
 
-  const activeMoveSplit = attribution.move_vs_market.find((m) => m.symbol === selectedSymbol) || attribution.move_vs_market[0];
+  // Portfolio-level beta is not offered; the panel works per stock only.
+  const moveItems = attribution.move_vs_market.filter((m) => !m.is_portfolio);
+  const activeMoveSplit = moveItems.find((m) => m.symbol === selectedSymbol) || moveItems[0];
   const totalReturn = Number(attribution.total_return_pct.value ?? 0);
   const feeDrag = Number(attribution.fee_drag_pct.value ?? 0);
+  const sumContributions = attribution.contributions.reduce(
+    (acc, c) => acc + Number(c.contribution_pct.value ?? 0),
+    0,
+  );
   const reconcileDiff = Number(attribution.reconciliation_diff_pct.value ?? 0);
 
   return (
@@ -256,7 +262,7 @@ export const AttributionTab: React.FC<AttributionTabProps> = ({
               {attribution.contributions.length} Holdings
             </div>
             <span className="text-[13px] text-text-muted mt-1 block">
-              Sum of stock contributions: {(totalReturn + feeDrag).toFixed(2)} pts
+              Sum of stock contributions: {sumContributions.toFixed(2)} pts
             </span>
           </div>
         </div>
@@ -356,13 +362,13 @@ export const AttributionTab: React.FC<AttributionTabProps> = ({
           <div className="flex items-center space-x-2 text-xs">
             <span className="text-text-muted text-[13px]">Select Position:</span>
             <select
-              value={selectedSymbol}
+              value={activeMoveSplit?.symbol ?? ''}
               onChange={(e) => setSelectedSymbol(e.target.value)}
               className="px-2.5 py-1 rounded bg-surface-raised border border-border text-xs text-text font-medium focus:outline-none focus:ring-1 focus:ring-primary"
             >
-              {attribution.move_vs_market.map((m) => (
+              {moveItems.map((m) => (
                 <option key={m.symbol} value={m.symbol}>
-                  {m.symbol === 'PORTFOLIO' ? 'Total Portfolio' : m.symbol}
+                  {m.symbol}
                 </option>
               ))}
             </select>

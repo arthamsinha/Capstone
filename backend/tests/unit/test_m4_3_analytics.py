@@ -322,8 +322,8 @@ def test_m4_3_a_hand_computed_and_independent_calc(analytics_db_session: Session
     # Independent reference data
     timeline = ["2024-11-11", "2024-11-12", "2024-11-13", "2024-11-14", "2024-11-15"]
     trades_data = [
-        {"date": "2024-11-12", "symbol": "WAAREEENER", "qty": 100, "side": "BUY", "price": Decimal("2450.00"), "fee": Decimal("265.00")},
-        {"date": "2024-11-13", "symbol": "PREMIERENE", "qty": 50, "side": "BUY", "price": Decimal("1100.00"), "fee": Decimal("75.00")},
+        {"date": "2024-11-12", "symbol": "WAAREEENER", "qty": 100, "side": "BUY", "price": Decimal("2450.00"), "fee": Decimal("0.00")},
+        {"date": "2024-11-13", "symbol": "PREMIERENE", "qty": 50, "side": "BUY", "price": Decimal("1100.00"), "fee": Decimal("0.00")},
         {"date": "2024-11-14", "symbol": "WAAREEENER", "qty": 20, "side": "SELL", "price": Decimal("2600.00"), "fee": Decimal("72.00")},
     ]
     prices_data = {
